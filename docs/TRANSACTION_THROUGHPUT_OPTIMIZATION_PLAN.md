@@ -18,8 +18,9 @@ remains the reference for a future Block-STM executor.
 
 ## November 2026 outcome
 
-Keep the serial Rust executor, required native VM receipts, stock CometBFT,
-and the two-second proposal timeout. Main includes successful static admission
+The original tests used the serial Rust executor, required native VM receipts,
+stock CometBFT and the two-second proposal timeout. The current stack recipe
+adds a 2 ms local ABCI socket timer. [Account security and measurements](COMET_ACCOUNT_SECURITY.md). Main includes successful static admission
 reuse, chi-based proposal packing, and the streaming ABCI frame reader. The
 candidate window remains an opt-in experiment in the patched CometBFT build.
 In the closest 600/s pair it reduced p95 preparation time from 320 to 235 ms
