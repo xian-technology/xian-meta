@@ -1,7 +1,15 @@
 # Shielded Wallet Recovery Model
 
-This note explains the current recovery and availability model for Xian's
-shielded wallet flows. It is intentionally operational, not aspirational.
+The interfaces below describe recovery for the existing Groth16 shielded
+wallet. A fresh strict network launches with that pool disabled.
+
+For a future hash-based pool, wallets must identify the pool, suite, format
+version and key role before importing a backup or decrypting a note. Reject
+unknown formats and keep legacy imports scoped to their original pool.
+ML-KEM establishes the key for encrypted delivery. Spending requires the
+note's separate spending authority. Test restore through a confirmed spend on
+a physical device before enabling deposits. The launch checklist defines the
+end-to-end test. [Optional shielded pool](MAINNET_LAUNCH_PLAN.md#optional-shielded-pool)
 
 The important split is:
 
