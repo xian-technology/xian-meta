@@ -31,6 +31,18 @@ unenrolled historical address. Freeze such claims at the agreed cutover or
 settle them through an independently authenticated process. A historical
 snapshot or account balance proves the amount at an address, not who holds it.
 
+Changing a signature algorithm requires a new execution and admission
+revision, a versioned signing transcript, independent sign/verify vectors
+and a coordinated activation height or new genesis. During migration, bind
+replacement keys to the same account using the still-trusted current
+authority and proof of possession of every new role. Commit the replacement
+and increment the epoch before authorizing ordinary sends with the new
+suite. Validators select one required suite for each height. Reject unknown
+suites, stale epochs and retired keys. If every component of an active
+authority is compromised, ownership needs an independently trusted recovery
+record or checkpoint. Choosing another algorithm in a wallet cannot repair
+that loss.
+
 ## Trust boundaries
 
 | Failure | Consequence |
@@ -51,6 +63,15 @@ full-store snapshot trusts its publisher for the checkpoint's contents and
 freshness. A client seeking independent finality verifies the commit from its
 trusted chain anchor and checks the application commitment at the correct
 height.
+
+The optional private-validator deployment confines a node to loopback and
+an operator-provisioned WireGuard interface. Each enrolled peer pair must
+have a distinct random 256-bit preshared secret and a pinned mapping between
+overlay IP, WireGuard key and Comet peer ID. Secret distribution, host
+administration and the namespace anchor are trusted. This closes the direct
+public peer route for those validators. The public peer protocol, RPC
+clients and other infrastructure have their own trust assumptions.
+The mesh requires one secret per peer pair. [WireGuard protocol](https://www.wireguard.com/protocol/)
 
 ## Release and measurement
 
