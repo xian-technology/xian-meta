@@ -34,9 +34,13 @@ runbook, Halt Recovery). Until the set has four validators each newcomer holds
 a third or more of the power: approve only candidates whose node is already
 synced with its consensus key.
 
-The mainnet manifest enables the chain `zk` runtime feature, but the privacy
-catalog intentionally has no approved proving artifacts until ceremony-derived
-artifacts are imported and checksum-pinned.
+The earlier rehearsal manifest enables `zk` and has an empty privacy artifact
+catalog. A fresh strict mainnet must set `zk` to false and commit account
+policy v2 at genesis. Rehearse a contract call to each legacy verifier,
+`zk.verify_groth16` (registered key) and `zk.verify_groth16_bn254` (caller
+supplies the key). Both must reject, including from an existing contract or
+after an attempt to re-enable the feature. An empty catalog alone leaves the
+raw-key path open on a legacy network.
 
 ## Consensus And Bootstrap Gate
 
@@ -79,6 +83,53 @@ full-store snapshot bootstrap. These are acceptance requirements, not a
 statement that the final release gates have passed. Operator details live
 in `xian-docs-web/node/configuration.md` and `node/pruning.md`.
 
+## Optional Shielded Pool
+
+Public transfers and consensus can launch with shielding disabled. A future
+hash-based shielded pool requires a separate governance decision, suite ID,
+state namespace and committed activation height. Legacy Groth16 stays
+disabled at and after strict activation. Replay earlier blocks with the
+execution rules committed for their height. Require the following evidence
+before accepting deposits into a new pool.
+
+- **Proof and pool.** `xian-contracting` (including `xian-zk`) and
+  `xian-contracts` publish the exact statement, hash and transcript, masking
+  rules, parameters and verification vectors. Independent review must establish
+  witness hiding and justify the claimed quantum soundness level for those
+  parameters. Test spend authority, amount ranges, conservation by asset,
+  commitment membership, nullifier uniqueness and binding to the intended outputs.
+- **Wallet and SDKs.** `xian-zk`, `xian-py`, `xian-js` and wallet maintainers
+  specify typed, versioned recipient, delivery and backup formats with separate
+  spending and viewing authority. Pin the ML-KEM parameters, key derivation and
+  authenticated encryption for note delivery. Bind suite, chain, pool and
+  output to the encrypted note. From a clean install, restore an encrypted,
+  authenticated backup and rediscover and decrypt a delivered note. Check its
+  commitment and membership path against a finalized root, then spend it and
+  verify the receipt. Test corrupted data, wrong scope and attempts to spend
+  with a viewing key.
+  [Wallet recovery model](SHIELDED_WALLET_RECOVERY_MODEL.md) · [ML-KEM standard](https://csrc.nist.gov/pubs/fips/203/final)
+- **Validator execution.** `xian-contracting`, `xian-abci` and `xian-stack`
+  commit a deterministic encoding, verifier charges in chi and per-transaction
+  and per-block limits on proof work and replicated bytes, including encrypted
+  notes. Bound decoding and memory before expensive verification. Exercise
+  invalid and maximum-sized inputs, mixed public and shielded load, replay
+  and snapshot restore. Validators on supported architectures must reproduce
+  verdicts, charges and state roots.
+- **Qualification.** Wallet maintainers and `xian-stack` set acceptance
+  budgets before trials. Record prover latency, peak memory and restore-to-spend
+  time on physical supported phones. On minimum validator hardware measure
+  verification time, memory, finalized throughput, block bytes and stored bytes
+  per spend. `xian-configs` pins the reviewed suite, artifacts, limits and
+  activation decision in the network manifest. Validators and wallets reject
+  unknown or retired suites for new actions.
+
+For a funded legacy pool, rehearse voluntary withdrawal and public balance
+reconciliation while its verifier and spending authority are still trusted.
+If either has already failed, freeze legacy claims. Releasing backing then
+requires an independently authenticated basis for ownership and unspent
+amounts and an explicit reconciliation decision. A commitment-root snapshot
+or a fresh proof from the broken verifier cannot establish a redemption claim.
+
 ## Optional Financial Application Gate
 
 The optional stable protocol is not production-approved by the core node
@@ -114,8 +165,8 @@ Before final genesis, the launch owner must publish or accept:
 - public RPC, GraphQL, dashboard, and explorer policy
 - monitoring, alerting, rollback, and emergency governance process
 - operator onboarding runbook and dry-run schedule
-- ZK ceremony transcript/package hash and accepted registry manifests, or an
-  explicit decision to launch with the mainnet privacy catalog empty
+- strict genesis privacy settings and rehearsal results for both disabled
+  legacy verification paths
 
 ## Rehearsal Order
 
@@ -144,7 +195,8 @@ Before final genesis, the launch owner must publish or accept:
 - public endpoint inventory
 - incident response runbook
 - release manifest that pins every shipping repo and package version
-- ZK ceremony/import record for any approved shielded proving artifacts
+- for a later shielded activation, the suite review, wallet recovery evidence,
+  resource measurements and pinned artifacts from the optional pool gate
 
 ## Release Hygiene Before Upversion
 
@@ -170,5 +222,5 @@ Do not start the stable-version bump until these checks are complete:
 - Do not treat a green localnet as a public-network rehearsal unless peer
   discovery, snapshots, validator onboarding, and public endpoint policy were
   exercised.
-- Do not publish mainnet shielded proving artifacts unless they come from the
-  accepted ceremony/import process.
+- Keep the legacy Groth16 entry points disabled through future upgrades.
+  Activate a new proof suite only through its own reviewed consensus gate.
