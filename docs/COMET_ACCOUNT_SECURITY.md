@@ -5,6 +5,13 @@ Xian retains stock CometBFT v0.40.0, source commit
 security work for that engine. A release, chain identity, funded allocations,
 validator keys and network upgrade need separate operator acceptance.
 
+The coordinated candidate records immutable source inputs for ABCI, the VM,
+genesis recipes, the Python SDK and stock CometBFT. Its benchmark drives
+real validators and checks transaction receipts and the subsequent
+application commitment.
+[Candidate image inputs](https://github.com/xian-technology/xian-stack/blob/44e329927fb8f96d85b225f99d349cc76e82aba2/release-manifest.json)
+and [benchmark entry point](https://github.com/xian-technology/xian-stack/blob/44e329927fb8f96d85b225f99d349cc76e82aba2/scripts/account_benchmark.py).
+
 ## Who can sign
 
 | Chain or account state | Authority |
