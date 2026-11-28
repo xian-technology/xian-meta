@@ -1,6 +1,6 @@
 # A Malachite node design for Xian
 
-**Deferred on 28 November 2026.** Xian will keep stock CometBFT 0.40.0 as its node and launch baseline. This document preserves the Malachite design for a future fresh network.
+**Deferred on 28 November 2026.** Xian retained CometBFT 0.40.0. The original comparison used the stock binary. [Current build and launch gates](MAINNET_LAUNCH_PLAN.md). This document preserves the Malachite design for a future fresh network.
 
 The design calls for one Rust node in `xian-abci` around Malachite v0.8.2. Keep Xian's Rust compiler, VM, stored values and serial transaction semantics. Give the Xian host ownership of transaction admission, block validity, authenticated state and durable storage. Require post-quantum authorization from genesis for transactions, consensus, node identities, bootstrap and releases. Launch transparent payments and contracts with at least four independent equal-power validators and keep the existing cap of 13.
 

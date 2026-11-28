@@ -1,6 +1,6 @@
 # Implementation plan for the deferred Malachite node
 
-**Deferred on 28 November 2026.** Xian retains CometBFT. These work packages describe how to qualify a fresh-chain node if a future engine decision adopts the [Malachite design](MALACHITE_NODE_DESIGN.md). The release control is stock CometBFT 0.40.0 at `0880b4d378f347ab16e54ec677ff50d803f37d62`. The candidate uses Malachite v0.8.2 at `a453b32155f4ba9f959724279b52f601bae92e09`. [Current launch gates](MAINNET_LAUNCH_PLAN.md)
+**Deferred on 28 November 2026.** Xian retains CometBFT. These work packages describe how to qualify a fresh-chain node if a future engine decision adopts the [Malachite design](MALACHITE_NODE_DESIGN.md). The historical release control was stock CometBFT 0.40.0 at `0880b4d378f347ab16e54ec677ff50d803f37d62`. The candidate uses Malachite v0.8.2 at `a453b32155f4ba9f959724279b52f601bae92e09`. [Current launch gates](MAINNET_LAUNCH_PLAN.md)
 
 ## Ownership and sequence
 

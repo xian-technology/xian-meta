@@ -2,7 +2,7 @@
 
 Status: proposed cross-repo protocol; not implemented, enabled or approved for
 production. This design is a gate for the optional stable protocol. It does
-not change the stock CometBFT 0.40.0 baseline or the meaning of contract `now`.
+not change the CometBFT 0.40.0 consensus rules or the meaning of contract `now`.
 
 ## Required Guarantee
 
