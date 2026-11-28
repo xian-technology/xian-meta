@@ -85,18 +85,24 @@ in `xian-docs-web/node/configuration.md` and `node/pruning.md`.
 
 ## Optional Shielded Pool
 
-Public transfers and consensus can launch with shielding disabled. A future
-hash-based shielded pool requires a separate governance decision, suite ID,
+Public transfers and consensus can launch with shielding disabled. The proposed
+hash-based pool is for native XIAN. Activation requires a separate governance decision, suite ID,
 state namespace and committed activation height. Legacy Groth16 stays
 disabled at and after strict activation. Replay earlier blocks with the
 execution rules committed for their height. Require the following evidence
 before accepting deposits into a new pool.
 
+- **Native XIAN only.** The pool holds the chain's native `currency` balance.
+  Deposits debit it and withdrawals pay from it. Private transfers conserve
+  integer units of this same balance, including change. Bind the chain, pool,
+  denomination and suite into the statement. The wallet and transaction
+  interface take no token selector. Test that another token cannot enter the
+  pool, redeem its backing or reuse a proof from another namespace.
 - **Proof and pool.** `xian-contracting` (including `xian-zk`) and
   `xian-contracts` publish the exact statement, hash and transcript, masking
   rules, parameters and verification vectors. Independent review must establish
   witness hiding and justify the claimed quantum soundness level for those
-  parameters. Test spend authority, amount ranges, conservation by asset,
+  parameters. Test spend authority, amount ranges, native XIAN conservation,
   commitment membership, nullifier uniqueness and binding to the intended outputs.
 - **Wallet and SDKs.** `xian-zk`, `xian-py`, `xian-js` and wallet maintainers
   specify typed, versioned recipient, delivery and backup formats with separate

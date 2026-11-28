@@ -3,7 +3,7 @@
 The interfaces below describe recovery for the existing Groth16 shielded
 wallet. A fresh strict network launches with that pool disabled.
 
-For a future hash-based pool, wallets must identify the pool, suite, format
+For a future native-XIAN pool, wallets must identify the chain, pool, suite, format
 version and key role before importing a backup or decrypting a note. Reject
 unknown formats and keep legacy imports scoped to their original pool.
 ML-KEM establishes the key for encrypted delivery. Spending requires the
