@@ -48,6 +48,11 @@ CLI/deployment metadata is not attestation of an arbitrary installed binary.
 Do not swap a consensus-sensitive backend into an existing development or live
 chain without a separately reviewed network upgrade.
 
+The [account and validator security contract](COMET_ACCOUNT_SECURITY.md) defines
+the opt-in hybrid account policy and ML-DSA validator requirements. Accept
+those inputs and the independent bootstrap trust roots in a rehearsal before
+advertising post-quantum protection for a public chain.
+
 The mainnet manifest uses `draft-rehearsal` status and `local_build` images.
 Publish and accept the matching source train and image digests before changing
 it to a finalized registry-backed manifest.

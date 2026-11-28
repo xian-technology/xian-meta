@@ -33,7 +33,7 @@ accepted and the launch gates below are closed.
   code does not execute V1: V1 compilation, IR validation and stored-value
   encoding remain for migration and archival tooling, and V1 execution or
   historical replay uses the pinned older release (xian-migration pins one).
-- The current V2 execution revision is `xvm-execution-15` with gas schedule
+- The current V2 execution revision is `xvm-execution-16` with gas schedule
   `xvm-gas-7`. Revision 11
   priced size-dependent work (text scans, comparisons, boundary values, hash
   scans) by size and capped one V2 transaction at 1,000,000 chi; revision 12
@@ -52,10 +52,14 @@ accepted and the launch gates below are closed.
   transaction's shared budget, including dynamic loads. Cache warmth does not
   change charges. A transaction prepares at most 512 modules and 16 MiB of IR,
   even with metering disabled; block-local module caches have the same bounds.
+  Revision 16 adds native account transitions, fail-closed legacy signature
+  checks and a metered ML-DSA-65 host call. The associated transaction
+  admission revision is `xian-fastpath-admission-4`.
   Earlier V2 state requires its matching pinned runtime.
 - Deployment is source-backed: clients submit cleartext source, and validators
   compile and persist canonical IR on admission. Fresh V2 genesis commits
-  compiler admission revision `xian-admission-4`, which records character
+  compiler admission revision `xian-admission-5`, which lowers
+  ML-DSA-65 verification to its metered host call and retains character
   columns for f-string spans.
 - The Rust compiler core builds and validates `xian_contract_artifact_v1`
   artifacts and the deploy pair (normalized source plus canonical IR) in one
