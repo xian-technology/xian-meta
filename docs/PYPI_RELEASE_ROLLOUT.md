@@ -1,5 +1,8 @@
 # PyPI Release Rollout
 
+This is the historical package rollout record. The current release omits the retired `xian-tech-zk` distribution. Use pinned historical releases for archive recovery.
+
+
 Historical rollout plan and publisher observations from March 29, 2026. The
 versions, publication state and batch instructions below describe that recorded
 rollout, not current release readiness. Use each owning repository's release

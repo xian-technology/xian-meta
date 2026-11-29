@@ -18,7 +18,6 @@ that imply this network is live until the final gates below are closed.
 - `contracts/contracts_mainnet.json`
 - `contracts/mainnet_allocations.json`
 - `networks/mainnet/manifest.json`
-- `networks/mainnet/privacy/artifacts.json`
 
 The draft bundle starts from one bootstrap validator in
 `selection_mode = "manual"` with `max_validators = 13` and equal CometBFT
@@ -34,13 +33,7 @@ runbook, Halt Recovery). Until the set has four validators each newcomer holds
 a third or more of the power: approve only candidates whose node is already
 synced with its consensus key.
 
-The earlier rehearsal manifest enables `zk` and has an empty privacy artifact
-catalog. A fresh strict mainnet must set `zk` to false and commit account
-policy v2 at genesis. Rehearse a contract call to each legacy verifier,
-`zk.verify_groth16` (registered key) and `zk.verify_groth16_bn254` (caller
-supplies the key). Both must reject, including from an existing contract or
-after an attempt to re-enable the feature. An empty catalog alone leaves the
-raw-key path open on a legacy network.
+The ordinary local and draft mainnet bundles omit the private pool and its genesis capability. A strict mainnet must commit account policy v2 at genesis. Rehearse rejection of retired raw-key and registry-backed BN254 calls and private commands, including in previously compiled code submitted for deployment. Test that changing a runtime feature through governance cannot install a verifier or select an unreviewed pool.
 
 ## Consensus And Bootstrap Gate
 
@@ -85,49 +78,13 @@ in `xian-docs-web/node/configuration.md` and `node/pruning.md`.
 
 ## Optional Shielded Pool
 
-Public transfers and consensus can launch with shielding disabled. The proposed
-hash-based pool is for native XIAN. Activation requires a separate governance decision, suite ID,
-state namespace and committed activation height. Legacy Groth16 stays
-disabled at and after strict activation. Replay earlier blocks with the
-execution rules committed for their height. Require the following evidence
-before accepting deposits into a new pool.
+The draft public launch leaves private transfers off. A separate experimental genesis can bind one native XIAN escrow to a unique pool ID and the fixed MatRiCT+ n50 suite. Any production activation requires a new release decision and reviewed network transition.
 
-- **Native XIAN only.** The pool holds the chain's native `currency` balance.
-  Deposits debit it and withdrawals pay from it. Private transfers conserve
-  integer units of this same balance, including change. Bind the chain, pool,
-  denomination and suite into the statement. The wallet and transaction
-  interface take no token selector. Test that another token cannot enter the
-  pool, redeem its backing or reuse a proof from another namespace.
-- **Proof and pool.** `xian-contracting` (including `xian-zk`) and
-  `xian-contracts` publish the exact statement, hash and transcript, masking
-  rules, parameters and verification vectors. Independent review must establish
-  witness hiding and justify the claimed quantum soundness level for those
-  parameters. Test spend authority, amount ranges, native XIAN conservation,
-  commitment membership, nullifier uniqueness and binding to the intended outputs.
-- **Wallet and SDKs.** `xian-zk`, `xian-py`, `xian-js` and wallet maintainers
-  specify typed, versioned recipient, delivery and backup formats with separate
-  spending and viewing authority. Pin the ML-KEM parameters, key derivation and
-  authenticated encryption for note delivery. Bind suite, chain, pool and
-  output to the encrypted note. From a clean install, restore an encrypted,
-  authenticated backup and rediscover and decrypt a delivered note. Check its
-  commitment and membership path against a finalized root, then spend it and
-  verify the receipt. Test corrupted data, wrong scope and attempts to spend
-  with a viewing key.
-  [Wallet recovery model](SHIELDED_WALLET_RECOVERY_MODEL.md) · [ML-KEM standard](https://csrc.nist.gov/pubs/fips/203/final)
-- **Validator execution.** `xian-contracting`, `xian-abci` and `xian-stack`
-  commit a deterministic encoding, verifier charges in chi and per-transaction
-  and per-block limits on proof work and replicated bytes, including encrypted
-  notes. Bound decoding and memory before expensive verification. Exercise
-  invalid and maximum-sized inputs, mixed public and shielded load, replay
-  and snapshot restore. Validators on supported architectures must reproduce
-  verdicts, charges and state roots.
-- **Qualification.** Wallet maintainers and `xian-stack` set acceptance
-  budgets before trials. Record prover latency, peak memory and restore-to-spend
-  time on physical supported phones. On minimum validator hardware measure
-  verification time, memory, finalized throughput, block bytes and stored bytes
-  per spend. `xian-configs` pins the reviewed suite, artifacts, limits and
-  activation decision in the network manifest. Validators and wallets reject
-  unknown or retired suites for new actions.
+- **Proof and authorization.** Validators reconstruct 50 candidate pairs from 100 distinct committed notes. They verify the lattice statement and both per-note ML-DSA-65 signatures bound to the full payment, chain and pool. Require accounting and boundary tests for native deposits, duplicate keys and serials, payout, selected inputs, wrong-network records and rollback. Retired commands and third-party tokens must have no entry point.
+- **Privacy review.** The reference optimized sampler lacks a published anonymity argument covering linked receipt and spending under this composition. An independent assessment must cover public deposit openings, tagged deliveries, observable fee payers, adversarial decoys and wallet sampling. Also assess implementation timing, verifier conformance, lattice parameters and the Fiat–Shamir quantum assumptions. A working payment qualifies the software path only. [MatRiCT+ paper](https://eprint.iacr.org/2021/545)
+- **Wallet recovery.** From an encrypted backup on a clean install, derive the original private keys and rediscover ML-KEM-768 deliveries using synchronized pool state. Recompute each recovered coin, check unspent serials, spend again and withdraw. Verify the browser, mobile and CLI clients, wrong-scope backups and rejected altered packets. Pin supported historical releases separately for recovery and block replay.
+- **Five-validator qualification.** Require a funded deposit, private payment, clean restore, second spend and withdrawal on the explicitly enabled network. Check successful receipts, exact escrow and public balances including fees, and the same final application hash on every validator. Verify rejection on the ordinary disabled genesis separately.
+- **Cost and durability.** A 50-pair private payment uses a 97,241-byte binary record before base64 and the outer signature. Benchmark actual signed envelope size, prover time and memory on a supported phone, validator cost on minimum hardware, and mixed-load throughput. Measure recovery scan time, archive growth and replay from genesis or a verified full-store snapshot. Preserve evidence at the exact release revisions.
 
 For a funded legacy pool, rehearse voluntary withdrawal and public balance
 reconciliation while its verifier and spending authority are still trusted.
@@ -215,7 +172,7 @@ Do not start the stable-version bump until these checks are complete:
 - `xian-stack` release manifest and node image pins are refreshed after the
   final repo commits
 - packages that publish extras keep the expected dependency split, including
-  compile/zk/native extras where applicable
+  compiler and native build dependencies where applicable
 - docs that mention operator-visible mainnet behavior point to the new
   `xian-mainnet-1` launch plan rather than historical networks
 

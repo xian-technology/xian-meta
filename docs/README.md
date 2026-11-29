@@ -57,10 +57,4 @@ Files:
 - `SHARED_PACKAGE_EXTRACTION_PLAN.md`: deferred extraction criteria and migration path for shared packages that currently live in `xian-contracting`
 - `INTENTKIT_STACK_INTEGRATION.md`: cross-repo contract for keeping `xian-intentkit` independent while attaching it cleanly to the stack and CLI
 - `DETERMINISTIC_RANDOMNESS.md`: implemented deterministic VM randomness and its execution-context inputs
-- `REAL_PRIVACY_TOKEN_ARCHITECTURE.md`: design record for the proof-backed shielded-note token
-- `PRIVATE_SUBMISSION_RELAYER_ARCHITECTURE.md`: current network-layer relayer service, discovery shape, and trust boundary for proof-bound private submission
-- `PRIVACY_ASSET_STACK_FOLLOW_UPS.md`: deferred cross-repo gap list for what still remains before the shielded-note stack can be treated as fully finished
-- `PRIVACY_ASSET_THREAT_MODEL.md`: first explicit threat-model and privacy-review pass for the current shielded asset stack
-- `SHIELDED_RELAYER_OPERATOR_RUNBOOK.md`: baseline operating posture, auth/rate-limit policy, retention guidance, metrics, and manifest publication rules for relayer operators
-- `SHIELDED_WALLET_RECOVERY_MODEL.md`: current operational recovery model for shielded wallets, including BDS history requirements, wallet `state_snapshot` backups, and snapshot-based recovery expectations
-- `ZK_VERIFIER_RUNTIME.md`: runtime design for a native Groth16/BN254 verifier bridge, key registry, encoding rules, and metering
+- [Private XIAN launch criteria](MAINNET_LAUNCH_PLAN.md#optional-shielded-pool) and [archived privacy architecture](https://github.com/xian-technology/xian-meta/tree/e62ec4b7cfa4e7f7f0b562e16f2b2f4ad09932a0/docs)
