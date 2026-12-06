@@ -25,12 +25,14 @@ Client-visible sender strings remain 64 lowercase hex characters. Migration
 preserves an enrolled sender's exact ID, balances, allowances and contract
 identity. A fresh v2 master derives an ID from an initial public descriptor
 that commits to active and recovery keys. Rotation and recovery increment the
-epoch without changing this ID. Each replacement role proves possession. Keep
+epoch without changing this ID. The current recovery pair approves either
+replacement and each incoming role proves possession. Keep
 the recovery backup physically separate from routine signing material.
 
-The candidate requires execution revision `xvm-execution-16`, compiler
-admission `xian-admission-5` and transaction admission
-`xian-fastpath-admission-4`. Earlier networks use their pinned binaries.
+The candidate requires execution revision `xvm-execution-17`, compiler
+admission `xian-admission-6`, transaction admission `xian-fastpath-admission-4`
+and account authorization `xian-account-authorization-2`. Genesis, persisted
+state and snapshots must match the node's execution policy.
 The stricter suite is a coordinated consensus change. An Ed25519 signature
 obtained after Ed25519 breaks cannot establish prior ownership of an
 unenrolled historical address. Freeze such claims at the agreed cutover or

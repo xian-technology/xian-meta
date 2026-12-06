@@ -61,8 +61,15 @@ chain, operation, fee limit, nonce and sender.
 | --- | --- |
 | `create` | No prior record, epoch zero, matching derived sender. The two new roles sign the payload. The `signature` field carries the `new_active` proof, and `recovery_proof` carries the other. |
 | `enroll` | No prior record, v1 enrollment open, legacy Ed25519 signature over the enrollment transcript, epoch zero and both possession proofs. |
-| `rotate` | Existing active hybrid pair signs as `authority`; both new roles prove possession at current epoch + 1. |
-| `recover` | Existing recovery hybrid pair signs as `authority`; both new roles prove possession at current epoch + 1. |
+| `rotate` | The current recovery pair signs the rotation payload as `authority`. Both replacement roles prove possession at the next epoch. |
+| `recover` | The current recovery pair signs the recovery payload as `authority`. Both replacement roles prove possession at the next epoch. |
+
+Both operations replace the recovery keys, so both require the current
+recovery holder's approval. The operation name is part of the signed payload.
+Keep the encrypted master offline and provision only the active credential on
+the spending device. Losing every copy of the current recovery credential and
+master leaves the holder able to spend with the active key but unable to replace
+the account's key record.
 
 The contract call payload, operation, key epoch and role provide distinct
 signature domains. For rotation or recovery, each replacement key must differ
