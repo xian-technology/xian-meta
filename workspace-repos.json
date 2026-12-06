@@ -83,9 +83,9 @@
     {
       "name": "xian-migration",
       "category": "node-operations",
-      "tier": "full",
+      "tier": "exempt",
       "clone_by_default": false,
-      "reason": "Optional offline tooling for one-time legacy-state migration rehearsals; consumes node/runtime tooling without being a node dependency."
+      "reason": "Historical V1 migration rehearsal repository retained for reference outside the supported fresh V2 launch."
     },
     {
       "name": "xian-stack",

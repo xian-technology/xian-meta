@@ -37,22 +37,6 @@ rewrite existing checkouts.
 
 ## Optional Repositories
 
-`xian-migration` owns offline legacy-state migration analysis and rehearsal.
-It is full-tier because it handles state conversion, but `clone_by_default` is
-`false`: ordinary node, SDK, and workspace development does not need it. Clone
-it explicitly into the sibling layout when working on a migration:
-
-```bash
-git clone https://github.com/xian-technology/xian-migration.git ../xian-migration
-python3 ./scripts/check_repo_conventions.py --workspace-root .. --repo xian-migration
-```
-
-These commands assume the current directory is `xian-meta`. Follow the migration
-repo's README for its pinned dependencies and explicit network/contract inputs.
-The dependency points one way: `xian-migration` consumes node/runtime tooling;
-`xian-abci` does not import or depend on migration implementation. Its node
-package, image, and normal startup do not require the migration checkout.
-
 `xian-wallet-cli` owns the terminal wallet and signing workflows. Install it as
 described in its README or clone it explicitly for development:
 
@@ -61,10 +45,9 @@ git clone https://github.com/xian-technology/xian-wallet-cli.git ../xian-wallet-
 python3 ./scripts/check_repo_conventions.py --workspace-root .. --repo xian-wallet-cli
 ```
 
-Default convention checks allow absent optional repos and validate them when
-present. Selecting a repo with `--repo` requires its checkout unless explicitly
-allowed through `--allow-missing`. Both optional repos follow the full-tier
-structural requirements.
+Default convention checks allow the optional wallet checkout to be absent and
+validate it when present. Selecting it with `--repo` requires its checkout
+unless explicitly allowed through `--allow-missing`.
 
 ## Progressive Disclosure
 
@@ -102,9 +85,10 @@ current-codebase mainnet is `xian-mainnet-1`.
 
 ## Exemptions
 
-Forked or upstream-shaped repos are declared as `exempt` in
-`workspace-repos.json`. Do not apply shared Xian repo conventions to an exempt
-repo unless a fork-specific change is deliberately requested.
+The workspace manifest exempts forks, upstream-shaped repos, and historical
+references from shared Xian repo conventions. The `xian-migration` repository
+records the earlier V1 rehearsal. The fresh V2 launch uses the sources and
+allocations in the maintained workspace.
 
 ## CI Reproducibility
 

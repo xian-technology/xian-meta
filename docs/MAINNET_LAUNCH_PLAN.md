@@ -11,6 +11,10 @@ This page is still a launch checklist, not a launch announcement. Do not add
 public RPC defaults, public peer sets, public snapshot URLs, or product defaults
 that imply this network is live until the final gates below are closed.
 
+Start the network at a fresh V2 genesis with approved allocations and contract
+sources committed in the maintained Xian repositories. The initial state and
+account authorities come from that genesis.
+
 ## Prepared Config State
 
 `xian-configs` now owns the draft mainnet assets needed for dry-runs:
@@ -82,16 +86,9 @@ The draft public launch leaves private transfers off. A separate experimental ge
 
 - **Proof and authorization.** Validators reconstruct 50 candidate pairs from 100 distinct committed notes. They verify the lattice statement and both per-note ML-DSA-65 signatures bound to the full payment, chain and pool. Require accounting and boundary tests for native deposits, duplicate keys and serials, payout, selected inputs, wrong-network records and rollback. Retired commands and third-party tokens must have no entry point.
 - **Privacy review.** The reference optimized sampler lacks a published anonymity argument covering linked receipt and spending under this composition. An independent assessment must cover public deposit openings, tagged deliveries, observable fee payers, adversarial decoys and wallet sampling. Also assess implementation timing, verifier conformance, lattice parameters and the Fiat–Shamir quantum assumptions. A working payment qualifies the software path only. [MatRiCT+ paper](https://eprint.iacr.org/2021/545)
-- **Wallet recovery.** From an encrypted backup on a clean install, derive the original private keys and rediscover ML-KEM-768 deliveries using synchronized pool state. Recompute each recovered coin, check unspent serials, spend again and withdraw. Verify the browser, mobile and CLI clients, wrong-scope backups and rejected altered packets. Pin supported historical releases separately for recovery and block replay.
+- **Wallet recovery.** From an encrypted backup on a clean install, derive the original private keys and rediscover ML-KEM-768 deliveries using synchronized pool state. Recompute each recovered coin, check unspent serials, spend again and withdraw. Verify the browser, mobile and CLI clients, wrong-scope backups and rejected altered packets.
 - **Five-validator qualification.** Require a funded deposit, private payment, clean restore, second spend and withdrawal on the explicitly enabled network. Check successful receipts, exact escrow and public balances including fees, and the same final application hash on every validator. Verify rejection on the ordinary disabled genesis separately.
 - **Cost and durability.** A 50-pair private payment uses a 97,241-byte binary record before base64 and the outer signature. Benchmark actual signed envelope size, prover time and memory on a supported phone, validator cost on minimum hardware, and mixed-load throughput. Measure recovery scan time, archive growth and replay from genesis or a verified full-store snapshot. Preserve evidence at the exact release revisions.
-
-For a funded legacy pool, rehearse voluntary withdrawal and public balance
-reconciliation while its verifier and spending authority are still trusted.
-If either has already failed, freeze legacy claims. Releasing backing then
-requires an independently authenticated basis for ownership and unspent
-amounts and an explicit reconciliation decision. A commitment-root snapshot
-or a fresh proof from the broken verifier cannot establish a redemption claim.
 
 ## Optional Financial Application Gate
 

@@ -120,12 +120,10 @@ See `../xian-contracting/tests/determinism/README.md` and its linked workflow fo
 the campaign and artifact contract. These finite checks do not prove determinism
 for every possible contract or replace semantic correctness tests.
 
-Historical application compatibility is a separate check: run pinned real
-contract source and explicit call sequences through the historical Python
-runtime and current VM, comparing returns, state, events and failure recovery.
-Authored test calls are not historical chain transactions. A real-chain migration
-rehearsal additionally requires an authenticated state export, matching history
-and reviewed migration policy decisions in `xian-migration`.
+The compatibility corpus compares the current VM with pinned historical
+results for the contract sources and call sequences committed in the workspace.
+The launch starts from the approved V2 genesis and its committed contract
+sources and allocations.
 
 The versioned application corpus is documented in
 `../xian-contracting/tests/compatibility/applications/README.md`. It preserves
