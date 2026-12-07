@@ -63,10 +63,11 @@ accepted and the launch gates below are closed.
   columns for f-string spans.
 - The Rust compiler core builds and validates `xian_contract_artifact_v1`
   artifacts and the deploy pair (normalized source plus canonical IR) in one
-  implementation. xian-linter and `xian contract build-artifacts` call its
-  Python binding (`xian_compiler_core`) directly, `contracting.artifacts` is a
-  thin delegation for runtime code, and the browser tools use its WASM build;
-  Python and WASM artifacts are byte-identical.
+  implementation. The standalone linter links the Rust compiler and VM crates
+  directly. `xian contract build-artifacts` calls the Python binding
+  (`xian_compiler_core`), `contracting.artifacts` delegates to that binding,
+  and the browser tools use the WASM build. Python and WASM artifacts are
+  byte-identical.
 - Browser/Node and CLI consumers have native compiler integration paths.
 - The VM baseline has moved past pure validation: native execution covers a
   bounded but real `xian_ir_v1` subset, source-backed native deployment,
