@@ -41,12 +41,11 @@ The ordinary local and draft mainnet bundles omit the private pool and its genes
 
 ## Consensus And Bootstrap Gate
 
-The fresh-chain stack builds upstream CometBFT 0.40.0 at commit
-`0880b4d378f347ab16e54ec677ff50d803f37d62` and pins the 2 ms ABCI socket
-flush patch in its build recipe. Peer-to-peer application state sync remains
-disabled. Reproduce the upstream archive checksum and exact patch digest with
-the matching Xian application. Accept the immutable image digest through
-independent release verification.
+The fresh-chain stack builds stock CometBFT 0.40.0 at upstream commit
+`0880b4d378f347ab16e54ec677ff50d803f37d62`. Peer-to-peer application state
+sync is disabled. Verify the source commit and archive checksum from the
+release manifest against the node image's build provenance. Accept the
+immutable image digest through independent release verification.
 Do not swap a consensus-sensitive backend into an existing development or live
 chain without a separately reviewed network upgrade.
 
@@ -55,8 +54,8 @@ the opt-in hybrid account policy and ML-DSA validator requirements. Accept
 those inputs and the independent bootstrap trust roots in a rehearsal before
 advertising post-quantum protection for a public chain.
 
-The mainnet manifest still describes the earlier stock rehearsal and uses
-`draft-rehearsal` status and `local_build` images.
+The mainnet manifest pins the same stock build and uses `draft-rehearsal`
+status and `local_build` images.
 Publish and accept the matching source train and image digests before changing
 it to a finalized registry-backed manifest.
 
