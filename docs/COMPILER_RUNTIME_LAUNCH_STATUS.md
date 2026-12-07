@@ -33,8 +33,9 @@ accepted and the launch gates below are closed.
   code does not execute V1: V1 compilation, IR validation and stored-value
   encoding remain for migration and archival tooling, and V1 execution or
   historical replay uses the pinned older release (xian-migration pins one).
-- The current V2 execution revision is `xvm-execution-16` with gas schedule
-  `xvm-gas-7`. Revision 11
+- The current V2 execution revision is `xvm-execution-17` with gas schedule
+  `xvm-gas-8`. Use `runtime_info("xian_vm_v2")` from the selected build to
+  confirm the revisions for a release. Revision 11
   priced size-dependent work (text scans, comparisons, boundary values, hash
   scans) by size and capped one V2 transaction at 1,000,000 chi; revision 12
   gave V2 dictionaries a hash index with in-place mutation; revision 13
@@ -53,14 +54,15 @@ accepted and the launch gates below are closed.
   change charges. A transaction prepares at most 512 modules and 16 MiB of IR,
   even with metering disabled; block-local module caches have the same bounds.
   Revision 16 adds native account transitions, fail-closed legacy signature
-  checks and a metered ML-DSA-65 host call. The associated transaction
+  checks and a metered ML-DSA-65 host call. Revision 17 meters native
+  MatRiCT+ payment verification and retires the legacy proof host. The transaction
   admission revision is `xian-fastpath-admission-4`.
   Earlier V2 state requires its matching pinned runtime.
 - Deployment is source-backed: clients submit cleartext source, and validators
   compile and persist canonical IR on admission. Fresh V2 genesis commits
-  compiler admission revision `xian-admission-5`, which lowers
-  ML-DSA-65 verification to its metered host call and retains character
-  columns for f-string spans.
+  compiler admission revision `xian-admission-6`, which rejects the retired
+  proof module. Admission lowers ML-DSA-65 verification to its metered host
+  call and retains character columns for f-string spans.
 - The Rust compiler core builds and validates `xian_contract_artifact_v1`
   artifacts and the deploy pair (normalized source plus canonical IR) in one
   implementation. The standalone linter links the Rust compiler and VM crates
