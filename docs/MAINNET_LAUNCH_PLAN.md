@@ -79,6 +79,34 @@ full-store snapshot bootstrap. These are acceptance requirements, not a
 statement that the final release gates have passed. Operator details live
 in `xian-docs-web/node/configuration.md` and `node/pruning.md`.
 
+### Fresh Malachite Release Gate
+
+Select Malachite when approving a new genesis and its signed release, with an
+immutable native image and exact dependency pins. Publish the chosen chain ID,
+genesis digest, validator roster, and independent snapshot trust material in
+the launch record. Provision a distributed validator quorum and an archival
+replica before the first vote. The draft CometBFT manifest is the existing
+rehearsal input for that engine.
+
+On independent Linux hosts, qualify the intended validator signature and
+account policies, Chrony synchronization and clock-loss handling, steady
+mixed-load throughput, and progress during a validator outage. Rehearse a
+signer handoff and a restart from certified state, including rejection of a
+standby while the active signing session is open and refusal to sign behind
+the durable journal. Rehearse governed key replacement for lost signer state.
+
+Verify a replica with both full certified replay and a successor-certified
+state snapshot from the exact release. Include governed patch material,
+interrupted installation, historical receipt lookup, recovery across the
+retention floor, and historical evidence near the unbonding boundary. Operate
+an independent archive for blocks and receipts below the advertised floor.
+File the results with the accepted release and genesis commitments.
+
+Use operational monitoring and governance for prolonged validator downtime
+on Malachite. Automatic downtime penalties require an accountable
+participation record. The native chain verifies included duplicate-vote
+evidence. Record these engine-specific policies in the launch decision.
+
 ## Optional Shielded Pool
 
 The draft public launch leaves private transfers off. A separate experimental genesis can bind one native XIAN escrow to a unique pool ID and the fixed MatRiCT+ n50 suite. Any production activation requires a new release decision and reviewed network transition.
