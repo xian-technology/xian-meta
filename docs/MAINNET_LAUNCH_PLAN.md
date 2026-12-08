@@ -1,7 +1,7 @@
 # Mainnet Launch Plan
 
-The current codebase has no active public testnet or public mainnet. A draft
-mainnet rehearsal manifest now exists in `xian-configs` for the new network:
+The current codebase has no active public testnet or public mainnet. The
+draft CometBFT rehearsal manifest for the new network lives in `xian-configs`:
 
 - network name: `mainnet`
 - chain ID: `xian-mainnet-1`
@@ -23,7 +23,7 @@ account authorities come from that genesis.
 - `contracts/mainnet_allocations.json`
 - `networks/mainnet/manifest.json`
 
-The draft bundle starts from one bootstrap validator in
+The draft CometBFT bundle starts from one bootstrap validator in
 `selection_mode = "manual"` with `max_validators = 13` and equal CometBFT
 power: governance adds validators with `add_member`, which requires
 `min_self_bond = 100000` and `min_total_bond = 500000` XIAN. A later switch to
@@ -41,7 +41,7 @@ The ordinary local and draft mainnet bundles omit the private pool and its genes
 
 ## Consensus And Bootstrap Gate
 
-The fresh-chain stack builds stock CometBFT 0.40.0 at upstream commit
+The CometBFT rehearsal builds stock CometBFT 0.40.0 at upstream commit
 `0880b4d378f347ab16e54ec677ff50d803f37d62`. Peer-to-peer application state
 sync is disabled. Verify the source commit and archive checksum from the
 release manifest against the node image's build provenance. Accept the
@@ -81,12 +81,12 @@ in `xian-docs-web/node/configuration.md` and `node/pruning.md`.
 
 ### Fresh Malachite Release Gate
 
-Select Malachite when approving a new genesis and its signed release, with an
-immutable native image and exact dependency pins. Publish the chosen chain ID,
-genesis digest, validator roster, and independent snapshot trust material in
-the launch record. Provision a distributed validator quorum and an archival
-replica before the first vote. The draft CometBFT manifest is the existing
-rehearsal input for that engine.
+The native Malachite candidate uses the pinned
+`xian-stack/release-manifest.malachite.json` recipe. Approve a fresh genesis,
+the signed release with an immutable image, and its exact dependency pins
+before launch. Publish the chosen chain ID, genesis digest, validator roster,
+and independent snapshot trust material in the launch record. Provision a
+distributed validator quorum and an archival replica before the first vote.
 
 On independent Linux hosts, qualify the intended validator signature and
 account policies, Chrony synchronization and clock-loss handling, steady
