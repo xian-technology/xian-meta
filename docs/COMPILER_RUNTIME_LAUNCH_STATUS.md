@@ -60,8 +60,10 @@ accepted and the launch gates below are closed.
   Earlier V2 state requires its matching pinned runtime.
 - Deployment is source-backed: clients submit cleartext source, and validators
   compile and persist canonical IR on admission. Fresh V2 genesis commits
-  compiler admission revision `xian-admission-7`, which requires public export
-  names and named parameters to be callable through transaction admission.
+  compiler admission revision `xian-admission-8`. Public export names and
+  named parameters must be callable through transaction admission. Failed
+  deployments report diagnostic ranges against the submitted source in receipts.
+  Successful deployments persist normalized source and canonical IR.
   The compiler rejects the retired proof module, lowers ML-DSA-65 verification
   to its metered host call, and retains character columns for f-string spans.
 - The Rust compiler core builds and validates `xian_contract_artifact_v1`
