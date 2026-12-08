@@ -1,0 +1,47 @@
+{
+  "profile": {
+    "schema_version": 1,
+    "name": "validator-1",
+    "network": "local-dev",
+    "moniker": "validator-1",
+    "node_image_mode": "registry",
+    "node_integrated_image": "registry.example/xian-node@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "operator_profile": "local_development",
+    "block_policy_mode": "on_demand",
+    "p2p": {"seeds": [], "persistent_peers": []},
+    "services": {
+      "bds": {"enabled": false},
+      "dashboard": {"enabled": false},
+      "monitoring": {"enabled": false},
+      "intentkit": {"enabled": false}
+    },
+    "advanced": {"cometbft": {}, "metrics": {}}
+  },
+  "cases": [
+    {"name": "canonical registry profile", "valid": true},
+    {"name": "explicit optional null", "path": "simulation_max_chi", "value": null, "valid": true},
+    {"name": "bounded positive polling interval", "path": "advanced.metrics.bds_refresh_seconds", "value": 0.5, "valid": true},
+    {"name": "nullable unset BDS host", "path": "services.bds.host", "value": null, "valid": true},
+    {"name": "local BDS host", "path": "services.bds.host", "value": "db.example", "valid": true, "deploy_error": "keep deployment-owned BDS connection settings in inventory/vault"},
+    {"name": "enabled local-only sidecar", "path": "services.intentkit.enabled", "value": true, "valid": true, "deploy_error": "Disable stack-local services"},
+    {"name": "boolean version", "path": "schema_version", "value": true, "valid": false, "error": "schema_version"},
+    {"name": "floating point version", "path": "schema_version", "value": 1.0, "valid": false, "error": "schema_version"},
+    {"name": "different version", "path": "schema_version", "value": 2, "valid": false, "error": "schema_version"},
+    {"name": "empty node name", "path": "name", "value": "", "valid": false, "error": "name must be a non-empty string"},
+    {"name": "quoted boolean", "path": "services.monitoring.enabled", "value": "false", "valid": false, "error": "services.monitoring.enabled must be a boolean"},
+    {"name": "numeric boolean", "path": "advanced.cometbft.prometheus", "value": 1, "valid": false, "error": "advanced.cometbft.prometheus must be a boolean"},
+    {"name": "boolean port", "path": "services.dashboard.port", "value": true, "valid": false, "error": "services.dashboard.port must be an integer"},
+    {"name": "quoted port", "path": "advanced.metrics.port", "value": "9108", "valid": false, "error": "advanced.metrics.port must be an integer"},
+    {"name": "non-integer port", "path": "advanced.metrics.port", "value": 9108.0, "valid": false, "error": "advanced.metrics.port must be an integer"},
+    {"name": "out of range port", "path": "advanced.metrics.port", "value": 65536, "valid": false, "error": "advanced.metrics.port must be between 1 and 65535"},
+    {"name": "non-positive polling interval", "path": "services.bds.catchup_poll_seconds", "value": 0, "valid": false, "error": "services.bds.catchup_poll_seconds"},
+    {"name": "quoted polling interval", "path": "advanced.metrics.bds_refresh_seconds", "value": "5", "valid": false, "error": "advanced.metrics.bds_refresh_seconds must be a number"},
+    {"name": "invalid seed list", "path": "p2p.seeds", "value": "seed.example:26656", "valid": false, "error": "p2p.seeds must be a list of non-empty strings"},
+    {"name": "zero simulation cap", "path": "simulation_max_chi", "value": 0, "valid": false, "error": "simulation_max_chi must be a positive integer"},
+    {"name": "inconsistent log budgets", "path": "app_log_max_file_mb", "value": 251, "valid": false, "error": "app_log_max_total_mb"},
+    {"name": "inconsistent pool sizes", "path": "services.bds.pool_min_size", "value": 11, "valid": false, "error": "services.bds.pool_min_size"},
+    {"name": "retired runtime setting", "path": "advanced.statesync", "value": {}, "valid": false, "error": "advanced has unknown field(s): statesync"},
+    {"name": "invalid optional service shape", "path": "services.intentkit", "value": [], "valid": false, "error": "services.intentkit must be an object"},
+    {"name": "deployment secret", "path": "services.bds.password", "value": "example", "valid": false, "error": "services.bds has unknown field(s): password"}
+  ]
+}
