@@ -24,7 +24,7 @@ account authorities come from that genesis.
 - `contracts/mainnet_allocations.json`
 - `networks/mainnet/manifest.json`
 
-The draft economic configuration uses `selection_mode = "manual"`,
+The draft is a single-validator rehearsal. Its economic configuration uses `selection_mode = "manual"`,
 `max_validators = 13`, and equal validator power. Governance adds validators
 with `add_member`, which requires
 `min_self_bond = 100000` and `min_total_bond = 500000` XIAN. A later switch to
@@ -111,9 +111,9 @@ Before final genesis, the launch owner must publish or accept:
 - final allocation file and generated `contracts_mainnet.json`
 - release manifest with pinned repo SHAs, image digests, and package versions
 - stable non-beta release tags for every released package/repo in the launch train
-- signed genesis hash and reproducible command used to generate it; the hash
-  is the manifest's `genesis_sha256` (SHA-256 of the `config/genesis.json`
-  that `xian node init` installs), which nodes enforce on init
+- signed genesis hash and reproducible command used to generate it. The hash
+  is the manifest's `genesis_sha256`, the SHA-256 of the exact genesis bytes
+  that `xian node malachite prepare` verifies and installs
 - initial validator roster, consensus keys, and operator contact process
 - seed nodes and persistent-peer policy
 - snapshot publication policy and restore validation command
