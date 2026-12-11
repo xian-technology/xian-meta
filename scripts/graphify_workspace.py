@@ -40,12 +40,15 @@ def source_state(repo: Path) -> dict:
         if rel.split("/", 1)[0] in {"graphify-out", ".gitnexus"}:
             continue
         path = repo / rel
+        # A Git path cannot contain NUL, so these tags cannot match file entries.
         if path.is_symlink():
-            content = b"symlink:" + os.fsencode(os.readlink(path))
+            digest.update(b"\0symlink\0")
+            content = os.fsencode(os.readlink(path))
         elif path.is_file():
             content = path.read_bytes()
         else:
-            content = b"missing"
+            digest.update(b"\0missing\0")
+            content = b""
         digest.update(raw + b"\0" + hashlib.sha256(content).digest())
         count += 1
     return {

@@ -14,7 +14,7 @@ from unittest.mock import patch
 
 spec = importlib.util.spec_from_file_location(
     "graphify_workspace",
-    Path(__file__).resolve().parents[1] / "scripts/graphify_workspace.py",
+    Path(__file__).absolute().parents[1] / "scripts/graphify_workspace.py",
 )
 workflow = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(workflow)
@@ -63,6 +63,7 @@ class GraphFreshnessTest(unittest.TestCase):
 
     def test_clean_graph_is_current(self):
         self.assertEqual(workflow.status(self.repo), [])
+        self.assertEqual(workflow.source_state(self.repo)["files"], 2)
 
     def test_parser_upgrade_invalidates_stamp(self):
         with patch.object(workflow, "graphify_version", return_value="new"):
@@ -81,10 +82,27 @@ class GraphFreshnessTest(unittest.TestCase):
         (self.repo / "example.py").unlink()
         self.assertIn("source changed", workflow.status(self.repo))
 
+    def test_removing_a_file_with_the_missing_marker_is_stale(self):
+        path = self.repo / "example.py"
+        path.write_bytes(b"missing")
+        self.stamp()
+        path.unlink()
+        self.assertIn("source changed", workflow.status(self.repo))
+
+    def test_replacing_symlink_with_a_file_containing_its_target_is_stale(self):
+        path = self.repo / "example.py"
+        path.unlink()
+        path.symlink_to("target.py")
+        self.stamp()
+        path.unlink()
+        path.write_bytes(b"symlink:target.py")
+        self.assertIn("source changed", workflow.status(self.repo))
+
     def test_generated_outputs_do_not_stale_sources(self):
         (self.out / "graph.html").write_text("generated")
         (self.repo / ".gitnexus").mkdir()
         (self.repo / ".gitnexus/index").write_text("generated")
+        self.git("add", "-f", "graphify-out/graph.html", ".gitnexus/index")
         self.assertEqual(workflow.status(self.repo), [])
 
     def test_external_graph_refresh_requires_verification(self):
