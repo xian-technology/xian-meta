@@ -1,6 +1,6 @@
 # Cryptography for the Malachite node
 
-**Deferred Malachite profile, 28 November 2026.** Xian retains CometBFT as its current baseline. The proposed fresh network would launch transparent transactions with ML-DSA-65 accounts and consensus signatures, mutually authenticated post-quantum peer transport, and independently provisioned hash-based release and bootstrap roots. Disable the current shielded system at consensus. Every verifier, including a wallet following headers and a machine installing its first binary, needs an authenticated starting point. The parent design specifies the block, state and client interfaces. [Node design](MALACHITE_NODE_DESIGN.md) · [Current launch plan](MAINNET_LAUNCH_PLAN.md)
+**Historical proposal, deferred on 28 November 2026.** The proposal combined transparent transactions using ML-DSA-65, post-quantum peer transport, and independently provisioned hash-based release and bootstrap roots. The [node design](MALACHITE_NODE_DESIGN.md) specifies that proposal's block, state, and client interfaces. For the implemented candidate's operator workflow and rehearsal requirements, see [Fresh Malachite Release Gate](MAINNET_LAUNCH_PLAN.md#fresh-malachite-release-gate).
 
 ## What breaks
 
