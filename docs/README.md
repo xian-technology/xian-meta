@@ -15,8 +15,8 @@ owning repo.
 Files:
 
 - [V2 numeric specification](NUMERIC_PROFILE_V2.md) defines exact arithmetic and interchange for fresh V2 networks.
-- [Account and validator security on CometBFT](COMET_ACCOUNT_SECURITY.md) describes the opt-in suite and migration boundary.
-- [Fresh Malachite Release Gate](MAINNET_LAUNCH_PLAN.md#fresh-malachite-release-gate) defines launch qualification for the native candidate.
+- [Fresh Malachite Release Gate](MAINNET_LAUNCH_PLAN.md#fresh-malachite-release-gate) defines launch qualification for the current consensus engine.
+- [Historical account and validator security on CometBFT](COMET_ACCOUNT_SECURITY.md) records the opt-in suite and migration boundary for that engine.
 - [Historical Malachite node design](MALACHITE_NODE_DESIGN.md) records the November v0.8.2 proposal, with its [proposed cryptography](MALACHITE_CRYPTOGRAPHY.md) and [implementation and benchmark plan](MALACHITE_IMPLEMENTATION_PLAN.md).
 - [Fresh-genesis contract language](FRESH_GENESIS_CONTRACT_LANGUAGE.md) defines the proposed source subset, numeric rules, application evidence and delivery gates.
 - [CHAIN_EXECUTION_PROFILES_PLAN.md](CHAIN_EXECUTION_PROFILES_PLAN.md): proposed compiler/runtime extension contracts and delivery gates for new chains selecting their own language, costs and VM at genesis

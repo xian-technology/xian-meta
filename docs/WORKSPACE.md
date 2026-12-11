@@ -74,9 +74,9 @@ owning repo for implementation details.
 
 ## Network Scope
 
-The current codebase does not have an active public testnet or public mainnet.
-Use local nodes, localnet, or the explicit draft mainnet launch manifest when
-working with this codebase.
+The current codebase runs fresh chains on Malachite. Use a local node, the
+five-validator localnet, or the explicit draft mainnet launch manifest. There
+is currently no active public testnet or public mainnet.
 
 Do not add public chain IDs or public RPC endpoints to repo defaults until a
 new launch manifest is final, rehearsed, and linked from

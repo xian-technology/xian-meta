@@ -1,7 +1,8 @@
 # Mainnet Launch Plan
 
-The current codebase has no active public testnet or public mainnet. The
-draft CometBFT rehearsal manifest for the new network lives in `xian-configs`:
+The current codebase has no active public testnet or public mainnet. Malachite is
+the consensus engine for fresh chains. The draft rehearsal manifest for the new
+network lives in `xian-configs`:
 
 - network name: `mainnet`
 - chain ID: `xian-mainnet-1`
@@ -23,66 +24,29 @@ account authorities come from that genesis.
 - `contracts/mainnet_allocations.json`
 - `networks/mainnet/manifest.json`
 
-The draft CometBFT bundle starts from one bootstrap validator in
-`selection_mode = "manual"` with `max_validators = 13` and equal CometBFT
-power: governance adds validators with `add_member`, which requires
+The draft economic configuration uses `selection_mode = "manual"`,
+`max_validators = 13`, and equal validator power. Governance adds validators
+with `add_member`, which requires
 `min_self_bond = 100000` and `min_total_bond = 500000` XIAN. A later switch to
 `auto_top_n`/`hybrid` (one `update_policy` vote, only with a full bonded set)
 ranks validators by `self_bond + total_delegated` and admits newcomers within
 `max_active_set_churn = 1` and `max_new_power_bps = 2000` per rebalance.
-Validators absent from 500 consecutive commits are jailed for downtime
-(no slash; self-unjail after 24 hours); a chain halted by a third or more of
-offline power restarts through the recovery genesis (docs-web operator
-runbook, Halt Recovery). Until the set has four validators each newcomer holds
-a third or more of the power: approve only candidates whose node is already
-synced with its consensus key.
+Approve only candidates with a synchronized node and a qualified consensus
+signer. Approve an independent initial validator roster as part of the fresh
+genesis, before starting the public network.
 
 The ordinary local and draft mainnet bundles omit the private pool and its genesis capability. A strict mainnet must commit account policy v2 at genesis. Rehearse rejection of retired raw-key and registry-backed BN254 calls and private commands, including in previously compiled code submitted for deployment. Test that changing a runtime feature through governance cannot install a verifier or select an unreviewed pool.
 
 ## Consensus And Bootstrap Gate
 
-The CometBFT rehearsal builds stock CometBFT 0.40.0 at upstream commit
-`0880b4d378f347ab16e54ec677ff50d803f37d62`. Peer-to-peer application state
-sync is disabled. Verify the source commit and archive checksum from the
-release manifest against the node image's build provenance. Accept the
-immutable image digest through independent release verification.
-Do not swap a consensus-sensitive backend into an existing development or live
-chain without a separately reviewed network upgrade.
-
-The [account and validator security contract](COMET_ACCOUNT_SECURITY.md) defines
-the opt-in hybrid account policy and ML-DSA validator requirements. Accept
-those inputs and the independent bootstrap trust roots in a rehearsal before
-advertising post-quantum protection for a public chain.
-
-The mainnet manifest pins the same stock build and uses `draft-rehearsal`
-status and `local_build` images.
-Publish and accept the matching source train and image digests before changing
-it to a finalized registry-backed manifest.
-
-Before accepting the release, require a fresh multi-validator rehearsal from
-those exact inputs. Exercise full replay from genesis and verified full
-node-store snapshot bootstrap, including historical evidence from before the
-snapshot checkpoint, pruning boundaries, interrupted restore and restart, and
-rejection of missing or inconsistent consensus stores. Record the accepted
-chain identity, genesis hash, checkpoint, archive checksum and publisher trust
-material. An application-state snapshot alone is not a supported bootstrap.
-
-Genesis must commit an evidence duration covering the seeded unbonding period
-plus one day (at least 15 days for the draft 14-day mainnet policy), preserving
-larger explicit settings. Governance increases raise the committed target while
-the effective duration grows no faster than elapsed committed time; reductions
-must not shrink it. Rehearse increases, reductions and restart/replay against
-the effective block-age window as well as the duration schedule. Preserve the
-evidence byte cap and conservatively retain the height history required by up
-to two rooted security-checkpoint epochs, including during pruning and
-full-store snapshot bootstrap. These are acceptance requirements, not a
-statement that the final release gates have passed. Operator details live
-in `xian-docs-web/node/configuration.md` and `node/pruning.md`.
+Use the draft manifest to rehearse prepared launch inputs. It keeps
+`draft-rehearsal` status and `local_build` image mode until the matching
+release train and immutable image digests have been independently accepted.
+An existing chain would require a separately reviewed consensus migration.
 
 ### Fresh Malachite Release Gate
 
-The native Malachite candidate uses the pinned
-`xian-stack/release-manifest.malachite.json` recipe. Approve a fresh genesis,
+Use the pinned native release recipe in `xian-stack`. Approve a fresh genesis,
 the signed release with an immutable image, and its exact dependency pins
 before launch. Publish the chosen chain ID, genesis digest, validator roster,
 and independent snapshot trust material in the launch record. Provision a
@@ -101,6 +65,10 @@ interrupted installation, historical receipt lookup, recovery across the
 retention floor, and historical evidence near the unbonding boundary. Operate
 an independent archive for blocks and receipts below the advertised floor.
 File the results with the accepted release and genesis commitments.
+
+Rehearse the effective evidence window against the unbonding policy, including
+policy changes, restart, replay, and pruning. Preserve the history and
+checkpoints that let replicas and snapshots verify historical evidence.
 
 Use operational monitoring and governance for prolonged validator downtime
 on Malachite. Automatic downtime penalties require an accountable
@@ -146,7 +114,7 @@ Before final genesis, the launch owner must publish or accept:
 - signed genesis hash and reproducible command used to generate it; the hash
   is the manifest's `genesis_sha256` (SHA-256 of the `config/genesis.json`
   that `xian node init` installs), which nodes enforce on init
-- initial bootstrap validator public key and contact process
+- initial validator roster, consensus keys, and operator contact process
 - seed nodes and persistent-peer policy
 - snapshot publication policy and restore validation command
 - public RPC, GraphQL, dashboard, and explorer policy
@@ -158,19 +126,18 @@ Before final genesis, the launch owner must publish or accept:
 ## Rehearsal Order
 
 1. Generate and validate the draft mainnet genesis from `xian-configs`.
-2. Package an operator bundle with a placeholder or rehearsal bootstrap seed.
+2. Package an operator bundle using rehearsal validator keys and peer addresses.
 3. Start a one-node rehearsal using the materialized mainnet genesis.
 4. Run localnet and multi-node E2E from the exact release manifest.
 5. Run a public-style test network with real seed discovery, peer churn,
    validator onboarding, snapshots, and restore drills.
 6. Freeze the release candidate and repeat the rehearsal without code changes.
-7. Replace the draft allocation, seed, image pins, and release manifest with
+7. Replace the draft allocation, validator roster, peer settings, and release pins with
    final launch values.
 8. Regenerate genesis, pin its hash as `genesis_sha256` in
-   `xian-configs/networks/mainnet/manifest.json` (with `genesis_build.status`
-   no longer `draft-rehearsal`, `validate-manifests.py` refuses a missing or
-   stale pin), sign that hash, publish the operator bundle (it carries the pin),
-   and publish the signed hash through a channel separate from the bundle.
+   `xian-configs/networks/mainnet/manifest.json`, sign that hash, publish the
+   operator bundle with the pin, and publish the signed hash through a channel
+   separate from the bundle. Finalized manifests require a valid genesis pin.
 
 ## Required Artifacts
 
