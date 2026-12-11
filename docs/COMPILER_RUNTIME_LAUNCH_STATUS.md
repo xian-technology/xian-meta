@@ -153,9 +153,9 @@ The remaining launch gates are:
 - native Contract Determinism evidence passes the same-corpus, exact-observation
   comparison across all three required platforms for the pinned release
 - the consensus/bootstrap gate in
-  [Mainnet Launch Plan](MAINNET_LAUNCH_PLAN.md#consensus-and-bootstrap-gate)
-  passes from the pinned upstream backend and matching application, including
-  verified full-store restore, pre-checkpoint evidence, pruning, restart and replay
+  [Mainnet Launch Plan](MAINNET_LAUNCH_PLAN.md#fresh-malachite-release-gate)
+  passes from the pinned Malachite node and matching application, including
+  certified snapshot restore, pre-checkpoint evidence, pruning, restart and replay
 - docs, SDK examples, and product defaults all describe source-backed
   deployment consistently
 - an explicit public-network launch manifest pins the accepted stable
