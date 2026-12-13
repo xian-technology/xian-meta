@@ -24,10 +24,13 @@ account authorities come from that genesis.
 - `contracts/mainnet_allocations.json`
 - `networks/mainnet/manifest.json`
 
-The draft is a single-validator rehearsal. Its economic configuration uses `selection_mode = "manual"`,
-`max_validators = 13`, and equal validator power. Governance adds validators
-with `add_member`, which requires
-`min_self_bond = 100000` and `min_total_bond = 500000` XIAN. A later switch to
+The draft is a single-validator rehearsal with `selection_mode = "manual"`.
+Governance adds validators with `add_member`, which requires
+`min_self_bond = 100000` and `min_total_bond = 500000` XIAN at admission.
+Review each proposed power and monitor bonds after admission. Manual members
+can remain active after unbonding. The 13-seat cap and equal-power settings
+apply to automatic selection. Decide whether those rules and a continuing
+bond floor must also be enforced during manual operation. A later switch to
 `auto_top_n`/`hybrid` (one `update_policy` vote, only with a full bonded set)
 ranks validators by `self_bond + total_delegated` and admits newcomers within
 `max_active_set_churn = 1` and `max_new_power_bps = 2000` per rebalance.
@@ -98,6 +101,27 @@ freshness guarantee explicitly. The design is not an enabled feature or a
 claim of finite wall-clock settlement freshness after arbitrary suspension.
 
 ## Launch Inputs
+
+### Balance-only cutover
+
+Use fresh contracts and initial authorities. Carry over only accepted XIAN
+and USDC balances. Exclude old contract code, approvals, transaction nonces,
+governance records and pending actions. Reconcile contract-held funds,
+escrow and pending bridge obligations separately before assigning balances.
+
+Record the source chain, finalized height, block and state commitments,
+asset identifiers, precision and independently verified totals. Reconcile
+each holder against the generated state, including any approved address
+mapping, and rehearse a spend under strict account policy. A registry entry
+alone does not demonstrate control by the intended recipient.
+
+The draft allocation format covers XIAN only. Before funding USDC, approve
+the token contract, backing and redemption path. The current bridge closes
+Xian-origin intake under strict account policy because it generates Ed25519
+deposit keys. Rehearse redemption and reconcile supply with reserves before
+enabling this route.
+
+### Draft custody and approvals
 
 The draft allocation has an unresolved custody blocker: `team_lock` receives
 66,666,666.60 tokens (60% of supply), but the canonical bundle deploys no contract
