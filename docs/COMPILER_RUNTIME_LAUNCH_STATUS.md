@@ -33,7 +33,7 @@ accepted and the launch gates below are closed.
   code does not execute V1: V1 compilation, IR validation and stored-value
   encoding remain for migration and archival tooling, and V1 execution or
   historical replay uses the pinned older release (xian-migration pins one).
-- The current V2 execution revision is `xvm-execution-17` with gas schedule
+- The current V2 execution revision is `xvm-execution-18` with gas schedule
   `xvm-gas-8`. Use `runtime_info("xian_vm_v2")` from the selected build to
   confirm the revisions for a release. Revision 11
   priced size-dependent work (text scans, comparisons, boundary values, hash
@@ -55,8 +55,10 @@ accepted and the launch gates below are closed.
   even with metering disabled; block-local module caches have the same bounds.
   Revision 16 adds native account transitions, fail-closed legacy signature
   checks and a metered ML-DSA-65 host call. Revision 17 meters native
-  MatRiCT+ payment verification and retires the legacy proof host. The transaction
-  admission revision is `xian-fastpath-admission-4`.
+  MatRiCT+ payment verification and retires the legacy proof host. Revision 18
+  counts each nested call’s cost once when splitting developer rewards.
+  A contract factory and the constructors it invokes share a transaction’s
+  pending writes in call order. The transaction admission revision is `xian-fastpath-admission-4`.
   Earlier V2 state requires its matching pinned runtime.
 - Deployment is source-backed: clients submit cleartext source, and validators
   compile and persist canonical IR on admission. Fresh V2 genesis commits
