@@ -41,7 +41,7 @@ The stack-managed integration uses these principles:
    Compose file.
 2. `xian-stack` runs `xian-intentkit` as a separate Compose project with a
    thin stack-owned override file.
-3. `xian-stack` generates `xian-intentkit/deployment/.env` from
+3. `xian-stack` generates `xian-intentkit/deployment-v4/stack.env` from
    `xian-intentkit/.env.example`, current operator env, and stack-derived Xian
    values.
 4. `xian-cli` stores only the operator-level posture in the node profile:
@@ -50,25 +50,25 @@ The stack-managed integration uses these principles:
 That preserves repo independence and keeps merge pressure low when the upstream
 IntentKit repo changes.
 
+## Development lifecycle
+
+The stack layers its port, SDK and networking settings over the fork's root
+Compose file. The API owns scheduling. The `xian-events` service delivers
+indexed events. Stack health requires both services, the frontend, database,
+Redis and object storage. The Docker stack uses project
+`xian-intentkit-stack-v4` by default, with separate v4 volumes.
+
+For native development, `xian network localnet start --intentkit` selects
+`xian-localnet` and uses the first validator's verified RPC identity. Each
+home has its own Compose project and `intentkit/stack.env`. The stack stops
+the containers with the localnet and retains volumes and encryption keys.
+Plain localnet startup has no Docker dependency.
+
 ## Network Slot Mapping
 
-`xian-intentkit` currently exposes four Xian slots:
-
-- `xian-mainnet`
-- `xian-testnet`
-- `xian-devnet`
-- `xian-localnet`
-
-The stack-level mapping is:
-
-- canonical mainnet node -> `xian-mainnet`
-- canonical testnet node -> `xian-testnet`
-- canonical devnet node -> `xian-devnet`
-- local or private stack-managed network -> `xian-localnet`
-
-`xian-localnet` is the generic private-network slot for stack-managed and
-operator-managed Xian deployments that are not one of the canonical public
-networks.
+The adapter accepts `xian-mainnet` and `xian-localnet`. Private and native
+development networks use `xian-localnet`. The running node supplies its chain
+identity. A network slot alone does not establish a public endpoint.
 
 ## Pricing Contract
 
@@ -82,7 +82,7 @@ The stack adapter passes through these deployment values:
 - `XIAN_INTENTKIT_PRICE_MARKET_URL`
 
 The adapter writes those into the selected network slot inside
-`xian-intentkit/deployment/.env`.
+`xian-intentkit/deployment-v4/stack.env`.
 
 This keeps `xian-intentkit` generic while still allowing the live Xian network
 deployment to use the bridged Solana token for pricing.
