@@ -122,10 +122,11 @@ separately and rehearse how they obtain enough XIAN for their first paid
 transaction. Account for any fee funding in the approved XIAN totals.
 
 The draft allocation format covers XIAN only. Before funding USDC, approve
-the token contract, backing and redemption path. The current bridge closes
-Xian-origin intake under strict account policy because it generates Ed25519
-deposit keys. Rehearse redemption and reconcile supply with reserves before
-enabling this route.
+the token contract, backing and redemption path. Strict Xian-origin bridge
+intake defaults to closed. Before opting in, provision one-time hybrid
+deposit accounts and rehearse registration, sweep, burn, refund and pool
+replenishment. Verify redemption and reconcile supply with reserves before
+opening this route.
 
 ### Draft custody and approvals
 
