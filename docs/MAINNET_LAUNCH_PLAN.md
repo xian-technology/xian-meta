@@ -115,6 +115,12 @@ each holder against the generated state, including any approved address
 mapping, and rehearse a spend under strict account policy. A registry entry
 alone does not demonstrate control by the intended recipient.
 
+Check the union of XIAN and USDC recipients. The node's strict genesis
+custody check scans native currency balances. A USDC-only holder can pass
+that check without a registry entry. Verify each such holder's authority
+separately and rehearse how they obtain enough XIAN for their first paid
+transaction. Account for any fee funding in the approved XIAN totals.
+
 The draft allocation format covers XIAN only. Before funding USDC, approve
 the token contract, backing and redemption path. The current bridge closes
 Xian-origin intake under strict account policy because it generates Ed25519
