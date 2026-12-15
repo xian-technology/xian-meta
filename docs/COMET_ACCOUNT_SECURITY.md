@@ -1,7 +1,11 @@
 # Account and validator security on CometBFT
 
-Xian retains the CometBFT v0.40.0 consensus engine at source commit
-`0880b4d378f347ab16e54ec677ff50d803f37d62`. The current stack adds a 2 ms
+This document covers the archived CometBFT rehearsal. For a fresh Malachite
+chain, use the [launch plan](MAINNET_LAUNCH_PLAN.md) and
+[current runtime policy](COMPILER_RUNTIME_LAUNCH_STATUS.md).
+
+The rehearsal used the CometBFT v0.40.0 consensus engine at source commit
+`0880b4d378f347ab16e54ec677ff50d803f37d62`. The candidate stack adds a 2 ms
 ABCI socket flush patch with SHA-256
 `cd1b4d4fc38d108ad57e557cb9d15a0cdce044c2c2c21324166dee39e2cc8d00`. It batches messages
 on the local application connection. Account and validator authorization,
