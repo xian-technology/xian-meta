@@ -13,7 +13,7 @@ permissions:
 
 env:
   XIAN_JS_FLOATING_REF: main
-  XIAN_JS_PINNED_REF: 13011470c8c8d2c1faf02525795d5390fbf900ae
+  XIAN_JS_PINNED_REF: d88c1118c49a25f319f38ef02c0c58ba28aecf44
 
 jobs:
   smoke:
@@ -27,11 +27,11 @@ jobs:
           - repo: xian-wallet-browser
             node-version: "24"
             floating_ref: main
-            pinned_ref: 77cabf84c3a31a9337c83f93a2d9e792fdf60c15
+            pinned_ref: 4a788f6be8deee81c2fcf8c45e1b4e1a40ef92fc
           - repo: xian-wallet-mobile
             node-version: "24"
             floating_ref: main
-            pinned_ref: ed1068410ed6c4ae0ea730c98b91d8702e30fc2d
+            pinned_ref: 904d8c5a44351862327a1b544b1bd58c3b693321
 
     steps:
       - name: Check out xian-meta
