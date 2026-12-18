@@ -27,10 +27,19 @@ account authorities come from that genesis.
 The draft is a single-validator rehearsal with `selection_mode = "manual"`.
 Governance adds validators with `add_member`, which requires
 `min_self_bond = 100000` and `min_total_bond = 500000` XIAN at admission.
-Review each proposed power and monitor bonds after admission. Manual members
-can remain active after unbonding. The 13-seat cap and equal-power settings
-apply to automatic selection. Decide whether those rules and a continuing
-bond floor must also be enforced during manual operation. A later switch to
+The 13-seat cap and equal weight of 10 apply during manual operation.
+Both floors continue until exit. A delegation withdrawal or penalty can
+demote an underfunded member. If the last member falls short, restore the
+bond or approve a funded replacement immediately.
+
+Before finalizing, remove `allow_unbonded_rehearsal`, specify
+`genesis_self_bonds` for every approved operator and move the exact sum
+from approved XIAN balances into the `validators` allocation. Reconcile
+the rendered currency balances and supply. No delegations carry over, so
+each operator needs at least 500,000 XIAN of self stake at genesis. The
+draft has no such funding and fails the final launch check.
+
+A later switch to
 `auto_top_n`/`hybrid` (one `update_policy` vote, only with a full bonded set)
 ranks validators by `self_bond + total_delegated` and admits newcomers within
 `max_active_set_churn = 1` and `max_new_power_bps = 2000` per rebalance.
@@ -101,6 +110,22 @@ freshness guarantee explicitly. The design is not an enabled feature or a
 claim of finite wall-clock settlement freshness after arbitrary suspension.
 
 ## Launch Inputs
+
+### Indexed reads
+
+Start BDS with an empty database initialized by the release node. Verify
+the schema against that release (currently version 10), genesis identity,
+execution policy and native block continuity before opening indexed reads.
+Keep PostGraphile private. Table creation alone is insufficient.
+
+The public proxy must return HTTP 503 unless a fresh probe of the same
+database and node confirms a synced RPC, healthy worker and database,
+no alerts, `index_ready` true and identical RPC, application and indexed
+heights. Check signed `index_height_delta` as well as lag to detect an
+index ahead of the chain. Close access on probe expiry, failure or
+regression. Rehearse outage, lag and automatic recovery before enabling
+the route. Backend health supplies a signal. Enforcement belongs at the
+proxy serving every public request.
 
 ### Balance-only cutover
 
