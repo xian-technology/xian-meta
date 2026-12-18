@@ -124,8 +124,12 @@ no alerts, `index_ready` true and identical RPC, application and indexed
 heights. Check signed `index_height_delta` as well as lag to detect an
 index ahead of the chain. Close access on probe expiry, failure or
 regression. Rehearse outage, lag and automatic recovery before enabling
-the route. Backend health supplies a signal. Enforcement belongs at the
-proxy serving every public request.
+the route. Use the stack image's gated listener, set
+`XIAN_PUBLIC_QUERY_ENABLED=1` even behind a local TLS proxy, pin the accepted
+genesis with `XIAN_POSTGRAPHILE_GENESIS_SHA256` and disable stale HTTP caching.
+Check `/readyz` and record the results of `xian-stack/scripts/rehearse-graphql.py`
+against the candidate image. Repeat the outage checks through the actual
+ingress before exposing it.
 
 ### Balance-only cutover
 
