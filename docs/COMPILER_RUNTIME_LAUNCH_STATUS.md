@@ -68,7 +68,7 @@ accepted and the launch gates below are closed.
   Revision 21 applies the governed `__chi_minimums` record to metered
   transactions before the unused-budget charge. Fresh genesis requires
   at least 250 chi and one chi per started 16 signed wire bytes.
-  The transaction admission revision is `xian-fastpath-admission-5`.
+  The transaction admission revision is `xian-fastpath-admission-6`.
   Earlier V2 state requires its matching pinned runtime.
 - Deployment is source-backed: clients submit cleartext source, and validators
   compile and persist canonical IR on admission. Fresh V2 genesis commits

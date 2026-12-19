@@ -38,9 +38,20 @@ hybrid frame:
   ASCII("XIAN-ACCOUNT-AUTH") || 00 01 01 || u64(epoch)
   || Ed25519(transcript)[64] || ML-DSA-65(transcript, empty_context)[3309]
 
-strict v2 ordinary transaction:
+strict v2 ordinary transaction, except native pay:
   58 49 41 4e 01 || hybrid_frame[3401] || payload
+
+strict v2 con_native_shielded_pool.pay:
+  58 49 41 4e 01 || hybrid_frame[3401] || XMP1_pay_record[97241] || header
 ```
+
+For native pay the record starts with `58 4d 50 31 02`. The header is the
+canonical payload with exactly `{"record":""}` as its kwargs. Reconstruct
+the signed payload by setting that field to the record's standard padded
+Base64 string before checking either signature. The full reconstructed
+payload must fit 131,072 bytes. Reject other operations with a binary
+prefix and reject the text-only form for native pay. Deposits and
+withdrawals use the ordinary frame. Meter and hash the submitted bytes.
 
 Both signatures cover the complete transcript, with no application prehash.
 The node requires the suite and epoch of the committed role. A v1 registered

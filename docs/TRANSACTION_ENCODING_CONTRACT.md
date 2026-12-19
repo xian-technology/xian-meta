@@ -27,9 +27,12 @@ transactions. Both node admission paths verify the same canonical bytes.
 
 Sort JSON object keys by Unicode code point at every depth, including
 numeric-looking string keys. Preserve each own property as data, including
-`__proto__`. Sign the compact canonical UTF-8 JSON payload. Serialize the
-complete signed transaction the same way, then submit the ASCII bytes of
-its lowercase hexadecimal encoding to CometBFT.
+`__proto__`. Sign the compact canonical UTF-8 JSON payload. For legacy Ed25519
+transactions, serialize the complete signed transaction the same way
+and submit the ASCII bytes of its lowercase hexadecimal encoding.
+For strict accounts, use the [account wire format](ACCOUNT_REGISTRY_PROTOCOL.md),
+including the fixed binary record for native private payments. Both binary
+HTTP and JSON-RPC submit the identical transaction bytes to Malachite.
 
 The V2 fixtures specify each payload, signature and full signed transaction.
 ABCI parity tests construct transactions using each SDK's default, compare
