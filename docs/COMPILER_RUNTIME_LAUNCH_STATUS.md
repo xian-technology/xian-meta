@@ -47,7 +47,7 @@ accepted and the launch gates below are closed.
   reward split (the developer share goes to the validators) instead of
   debiting it without a recipient. Every chain fee
   mode carries hard caps in `__fee_policy` (`max_tx_chi` 200,000 and
-  `max_block_chi` 1,500,000 by default). V2 failure messages preserve the outer recognized
+  `max_block_chi` 3,000,000 by default). V2 failure messages preserve the outer recognized
   exception type, so message text cannot change the reported error category.
   Revision 15 charges canonical IR reads before module preparation with the
   transaction's shared budget, including dynamic loads. Cache warmth does not
