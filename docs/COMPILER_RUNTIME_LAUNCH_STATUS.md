@@ -33,7 +33,7 @@ accepted and the launch gates below are closed.
   code does not execute V1: V1 compilation, IR validation and stored-value
   encoding remain for migration and archival tooling, and V1 execution or
   historical replay uses the pinned older release (xian-migration pins one).
-- The current V2 execution revision is `xvm-execution-20` with gas schedule
+- The current V2 execution revision is `xvm-execution-21` with gas schedule
   `xvm-gas-8`. Use `runtime_info("xian_vm_v2")` from the selected build to
   confirm the revisions for a release. Revision 11
   priced size-dependent work (text scans, comparisons, boundary values, hash
@@ -65,7 +65,10 @@ accepted and the launch gates below are closed.
   Revision 20 rejects hash keys and prefixes that fail to render. Clearing a
   variable restores its local default immediately. Per-contract reward records
   carry fractional remainders so their sum matches each developer's credit.
-  The transaction admission revision is `xian-fastpath-admission-4`.
+  Revision 21 applies the governed `__chi_minimums` record to metered
+  transactions before the unused-budget charge. Fresh genesis requires
+  at least 250 chi and one chi per started 16 signed wire bytes.
+  The transaction admission revision is `xian-fastpath-admission-5`.
   Earlier V2 state requires its matching pinned runtime.
 - Deployment is source-backed: clients submit cleartext source, and validators
   compile and persist canonical IR on admission. Fresh V2 genesis commits
