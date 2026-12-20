@@ -127,3 +127,35 @@ Before deployment, repeat the [launch qualification](MAINNET_LAUNCH_PLAN.md)
 with the pinned stack, representative index and RPC traffic, independent
 hosts and the supported architectures. Treat parallel execution and changes
 to storage retention or consensus rules as separate decisions.
+
+### First Phase 3 checkpoint test on 20 December 2026
+
+The opt-in source pair is `xian-contracting` at `6f93b273` and `xian-abci`
+at `7f5d55f5`. The [native replay application](https://github.com/xian-technology/xian-abci/tree/7f5d55f5/native-app)
+uses the same Rust engine, compiler and storage. The existing Python
+application validates and installs genesis in a disposable home. From
+that point the restore runs entirely in Rust. Malachite checks certificates
+and compares each reconstructed decision with the archive before commit.
+No launch defaults or release pins changed.
+
+The paid and free metered proposal runs matched all 52 finalized replies
+from the Phase 2 corpus, including 118 receipts, 166 events and two validator
+updates. Python reopened the two native stores with matching queries and
+committed record digests. Two more archives came from local networks with
+one and five validators, all running the existing application. On each
+restore the native application was killed mid-reply, then after a durable
+commit before its acknowledgement reached the node. Both resumed to the
+trusted checkpoint and accepted another restore at that point.
+
+For the 12-block single-validator archive with three blocks of 1,000 calls
+returning 100,000 characters, median peak application RSS was 280 MiB on
+the existing path and 134 MiB on native replay. The Malachite process
+peaked at about 1,310 MiB in both cases. These are separate process peaks
+over three fresh restores per path on one arm64 Mac. Native replay starts
+from a seeded store. Its measurements exclude Python fixture creation.
+
+The next acceptance checks are strict hybrid authorization and account
+transitions, governed patch execution, and parity on rejected inputs.
+Live proposal construction, admission, queries, simulation, independent
+genesis setup and live network recovery still need qualification. Keep
+the Python application in every live validator until those gates pass.
