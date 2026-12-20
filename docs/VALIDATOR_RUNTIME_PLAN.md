@@ -374,6 +374,49 @@ the largest increase in elapsed time. The 60 application runs preserved
 the response bytes and state root within each matching input group.
 Profile admission under load before changing worker counts.
 
+### Admission and payment delivery on 20 December 2026
+
+The native admission worker now checks a fresh view of committed state
+while the owner can continue execution. A full check excludes publication
+of a new parent. In 48 paired application sessions, fixed responses and
+state roots agreed within each profile. Under continuous repeated checks,
+the median longest check overlapping finalization fell from 55 to 0.9 ms
+on standard and from 114 to 1.5 ms on MatRiCT. More checks ran during
+each block. Median finalization time rose from 60 to 74 ms and from
+120 to 133 ms respectively in that small three-block experiment.
+
+On two instrumented five-validator networks, all validators admitted all
+4,968 transfers per profile. Each of the 122 missing standard payments and
+54 missing MatRiCT payments followed a higher nonce in the proposer's
+candidate list. Replaying those lists with the new local payment ordering
+included all 176 while preserving the original selections. A separate
+relay fix lets a new connection retry an interrupted body request while
+an earlier admission finishes.
+
+With one outstanding transfer per sender, both profiles committed all
+10,560 scheduled payments on fresh networks. Each also committed twelve
+reversed pairs in nonce order and rejected a late lower nonce after a gap
+committed. These tests used 480 senders and targeted 240 mixed reads/s.
+
+| Profile | Target transfers/s | Committed/s | Admission p95 (ms) | Broadcast to commit p95 (ms) | Scheduled to commit p95 (ms) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Standard | 144 | 141.6 | 3 | 1,269 | 1,269 |
+| MatRiCT | 144 | 141.7 | 7 | 1,631 | 1,631 |
+| Standard | 480 | 434.6 | 50 | 1,218 | 1,672 |
+| MatRiCT | 480 | 263.5 | 104 | 2,192 | 7,727 |
+
+The same single-host and drain-time limits apply. A sender waiting only
+for admission can still lose a payment. In two earlier six-second bursts
+per profile targeting 480 transfers/s with 24 senders, seven of 5,760
+MatRiCT payments were superseded. All standard payments committed.
+These bursts preceded the last reconnect fix. In a separate short run on
+the final build, all 4,968 standard payments and 4,967 MatRiCT payments
+committed. The latter missed nonce 191 when 192 committed. A traced
+repeat committed all 12,648 payments, so the exact candidate list for
+the earlier miss remains unknown. Ordering applies within the proposer's
+bounded list and never changes nonce validity. Wait for a successful
+receipt before sending the next required payment.
+
 ### Remaining acceptance checks
 
 Package consensus and the native application for installation without
