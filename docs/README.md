@@ -39,6 +39,8 @@ Files:
 - `XIAN_VM_FOUNDATION_BASELINE.md`: historical record of the first VM implementation slice
 - `XIAN_VM_LANGUAGE_EXPANSION_ROADMAP.md`: ranked roadmap for growing the contract language safely around Xian-owned VM semantics instead of inheriting CPython's execution boundary
 - `XIAN_SINGLE_ENGINE_PLAN.md`: migration record for the single Rust execution engine, including the approved decisions and proof gates
+- [Validator runtime plan](VALIDATOR_RUNTIME_PLAN.md) covers receipt memory,
+  Rust ownership of the block lifecycle and Python developer tooling.
 - [Transaction throughput optimization plan](TRANSACTION_THROUGHPUT_OPTIMIZATION_PLAN.md):
   proposed cross-repo admission reuse, queue handling, receipt optimization and
   measurement gates.
