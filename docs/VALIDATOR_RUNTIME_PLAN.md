@@ -154,8 +154,33 @@ peaked at about 1,310 MiB in both cases. These are separate process peaks
 over three fresh restores per path on one arm64 Mac. Native replay starts
 from a seeded store. Its measurements exclude Python fixture creation.
 
-The next acceptance checks are strict hybrid authorization and account
-transitions, governed patch execution, and parity on rejected inputs.
+### Strict hybrid replay on 20 December 2026
+
+Use `xian-contracting` at `3bc78817` with `xian-abci` at `fe2dda90`.
+The [replay checks](https://github.com/xian-technology/xian-abci/tree/fe2dda90/native-app)
+now cover strict compact calls, creation, rotation and recovery. The version
+1 compatibility test also covers legacy enrollment. The native host checks
+authority against the committed parent and uses the existing VM transition
+executor. An admitted transition blocks further calls from that sender in
+the same block, including when the account cannot pay for the change.
+
+The frozen paid, free and strict histories matched all 1,143 reply frames
+and 768 proposal decisions, including 315 refusals. All 62 committed roots
+and 11,849 stored rows compared across heights matched. Separate signed
+lifecycle tests compared ten more blocks on independent stores. Python
+reopened each final native store and compared its contents.
+
+Five local validators running the existing application agreed on receipts
+and block hashes for funding, creation, rotation, recovery and transfers.
+The submitting node rejected the old key after each change and accepted
+the new key at the same nonce. Native restore stopped twice at rotation,
+first partway through the finalize reply and then after the durable commit
+before acknowledgement. It resumed to the trusted height-15 checkpoint
+and verified a repeated restore. All five validators ran on one host.
+
+The next acceptance checks are governed patch execution and behavior on
+direct finalization of rejected batches. Optional proof features remain out
+of scope for this replay path.
 Live proposal construction, admission, queries, simulation, independent
 genesis setup and live network recovery still need qualification. Keep
 the Python application in every live validator until those gates pass.
