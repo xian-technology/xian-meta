@@ -22,13 +22,15 @@ make release-safety
 `make localnet-e2e` defaults to the core chain lifecycle checks. These cover
 payments, contract rollback, BDS recovery, governed fees, private transfers,
 block ordering, crash and quorum recovery, observer catch-up and nonce
-cancellation. Full qualification broadens the application and governance
-checks and includes state patches, resource limits, snapshot restoration,
-replay and live pruning on an isolated network.
+cancellation. Full requires the same 12 phases once each in the same
+relative order. It adds application and governance checks, state patches,
+resource limits, snapshot restoration, replay and isolated live pruning.
 
-Branch and pull request validation runs a smaller smoke test. Localnet Safety
-and the tagged release gate run the full suite. See the [trigger table](../../xian-docs-web/node/localnet-e2e.md#when-each-suite-runs)
-for the schedule and manual entry points.
+In `xian-stack`, Validate runs smoke on branch pushes and pull requests.
+Localnet Safety adds core on pull requests targeting `main` and full on
+every push to `main` and nightly at 02:17 UTC. Manual runs can select
+either suite and default to full. The release gate requires full on `v*`
+tags. See the [trigger table](../../xian-docs-web/node/localnet-e2e.md#when-each-suite-runs).
 
 `make release-safety` runs repository validation and the full native suite.
 The E2E run produces phase evidence and a node report.
