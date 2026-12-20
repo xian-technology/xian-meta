@@ -21,12 +21,18 @@ encryption keys.
 
 ## Event delivery
 
-The `xian-events` service subscribes with `xian.event='Tx'`. A matching
-`xian/event/Tx` notification identifies the contract, event name and
-committed height. For example, a successful transfer can wake the
-`currency.Transfer` trigger. The service reads indexed events through
-that height and tracks its position for replay. Enable BDS for indexed
-event delivery. Basic wallet and transaction flows only need RPC access.
+The `xian-events` service shares one subscription per distinct network,
+contract, event and set of indexed filters. An incoming payment task might
+subscribe with `xian.event='Tx' AND Transfer.contract='currency' AND Transfer.to='bob'`.
+A matching notification wakes readers for that subscription. Each task
+reads the matching BDS events through the reported height and stores its
+own replay cursor. The cursor advances past scanned nonmatches even when
+the page has no items.
+
+Enable BDS and use a node with native event predicates and `/event_page`
+together with a Python SDK that exposes `event_page`. Both live and replay
+paths require server-side filtering. Cooldowns and DEX price thresholds
+remain task-specific. Basic wallet and transaction flows only need RPC access.
 
 ## Network Slot Mapping
 
