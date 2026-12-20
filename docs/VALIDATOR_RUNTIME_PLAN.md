@@ -84,6 +84,35 @@ Run the old and new orchestration on identical inputs with independent
 stores. Require exact agreement before switching ownership. Keep a tested
 rollback path for each step.
 
+### Local qualification on 20 December 2026
+
+The Phase 2 implementation pairs `xian-contracting` at `98ab6c4e` with
+`xian-abci` at `aeb6e717`. The native session controls the order of system
+work around transaction execution, captures admitted nonces, owns detached
+writes and coordinates the atomic commit. Rust also selects proposals,
+checks nonce order, prepares execution batches and stages state roots from
+the native overlay. Python supplies the live chain policy and authority
+checks, application-specific system services, protobuf responses, worker
+scheduling and publication notifications. Validators still require Python.
+
+The Phase 1 pair (`8ef4c6de` and `01805fba`) and Phase 2 produced matching
+transcripts on eight independent stores per build. The comparison covered
+144 blocks, 864 prepared proposal checks, 834 receipts, 404 events, four
+validator updates and 24 injected failed commits. It compared committed
+key and value digests, reconstructed roots, queries and serialized replies.
+Six further blocks of 1,000 transfers each matched with the admission cache
+enabled and disabled. All 12 framed replies matched on a large checkpoint
+restore. These checks cover the exercised inputs and storage boundaries.
+
+The same local database reopened across both upgrade and rollback after
+forced exits. In a separate five-validator rehearsal one validator lost
+its finalization connection, caught up on Phase 1, then rejoined on Phase 2.
+All five agreed through the final checkpoint. Older VM bindings select the
+compatibility adapters when the corresponding native API is absent.
+The installed implementation never changes in response to a runtime error.
+Keep the tested source pairs together for release qualification and repeat
+recovery on independent hosts before deployment.
+
 ## Phase 3 — Optional Python on validators
 
 Qualify a Rust-only validating process against the same chain, protocol
