@@ -109,9 +109,12 @@ restore. These checks cover the exercised inputs and storage boundaries.
 The same local database reopened across both upgrade and rollback after
 forced exits. In a separate five-validator rehearsal one validator lost
 its finalization connection, caught up on Phase 1, then rejoined on Phase 2.
-All five agreed through the final checkpoint. Older VM bindings select the
-compatibility adapters when the corresponding native API is absent.
-The installed implementation never changes in response to a runtime error.
+All five agreed through the final checkpoint. That rehearsal allowed
+compatibility adapters for older bindings. Current Python-hosted nodes
+require native proposal decoding and selection, batch admission, executor
+input preparation, block sessions and state-root staging. Startup checks
+the binding API independently of the policy revisions and refuses an
+incomplete build before initializing execution state.
 Keep the tested source pairs together for release qualification and repeat
 recovery on independent hosts before deployment.
 
