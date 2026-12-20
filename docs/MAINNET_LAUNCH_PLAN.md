@@ -85,7 +85,8 @@ checkpoints that let replicas and snapshots verify historical evidence.
 Use operational monitoring and governance for prolonged validator downtime
 on Malachite. Automatic downtime penalties require an accountable
 participation record. The native chain verifies included duplicate-vote
-evidence. Record these engine-specific policies in the launch decision.
+evidence. Run the [validator participation rehearsal](VALIDATOR_PARTICIPATION.md#release-rehearsal)
+and record these engine-specific policies in the launch decision.
 
 ## Optional Shielded Pool
 

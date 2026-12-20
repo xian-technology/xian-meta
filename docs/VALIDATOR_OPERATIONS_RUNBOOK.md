@@ -74,6 +74,15 @@ material in the evidence bundle.
 - prove every `change_types` proposal retains the immutable recovery vote set
 - record the rollback proposal or forward-fix payload before applying a change
 
+### Signing And Retention
+
+- run the [signing rehearsal](VALIDATOR_PARTICIPATION.md#release-rehearsal)
+  and record local observations separately from committed evidence
+- record per-device growth and retained history before and after a sustained
+  load interval, including catch-up after an index outage
+- verify the full archive independently and compare recent receipts and
+  evidence validation across a pruning restart
+
 ### Incident And Recovery
 
 - exercise a forward state patch while the private network is finalizing

@@ -14,6 +14,7 @@ owning repo.
 
 Files:
 
+- [Validator participation](VALIDATOR_PARTICIPATION.md) defines how the node, monitoring, CLI and governance interpret signing observations.
 - [V2 numeric specification](NUMERIC_PROFILE_V2.md) defines exact arithmetic and interchange for fresh V2 networks.
 - [Fresh Malachite Release Gate](MAINNET_LAUNCH_PLAN.md#fresh-malachite-release-gate) defines launch qualification for the current consensus engine.
 - [Fresh-genesis contract language](FRESH_GENESIS_CONTRACT_LANGUAGE.md) defines the proposed source subset, numeric rules, application evidence and delivery gates.
