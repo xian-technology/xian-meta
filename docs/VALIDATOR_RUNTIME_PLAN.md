@@ -300,12 +300,38 @@ All five agreed on 17 receipts and all 320 stored rows at height 43.
 Independent Rust and Python restores matched the certified archive.
 Python ran the driver on the same host. Deployment defaults are unchanged.
 
+### Optional native XIAN pool on 20 December 2026
+
+The private application in `xian-abci` at `06c9d336` uses the existing
+`xian-contracting` verifier at `ba6683a7`. The MatRiCT profile starts with
+strict accounts, paid metering, ML-DSA-65 validators, pinned programs and
+an empty ledger. A restart checks the original pool identity. The retired
+BN254 feature remains unavailable. Default chains still start with the
+private pool disabled.
+
+Five local validators ran Rust consensus and application processes. The
+current JavaScript wallet generated the proofs outside the validator.
+The Python driver exercised funding, two payments, wallet recovery, a
+withdrawal and a repeated spend. After one validator missed four blocks
+and rejoined, all five agreed on the 56 receipts and all 567 stored rows.
+The repeated spend left the pool ledger unchanged. The height 84 archive
+restored independently on Rust and Python, including retries after an
+interrupted payment finalization and a lost commit acknowledgement.
+
+Separate histories matched all 56 simulations in both encodings and
+reproduced the 55 successes and one expected refusal at the quoted
+budgets. The two payments and withdrawal each ran out of chi with one
+less. This same-host exercise covers functional compatibility. The
+[optional pool launch checks](MAINNET_LAUNCH_PLAN.md#optional-shielded-pool)
+remain open.
+
 ### Remaining acceptance checks
 
-Next, qualify optional runtime features against Python and document which
-services must run separately. Enabled proof features and BDS are outside
-the tested native profile. Measure admission and block latency with
-concurrent reads, simulations and representative traffic. Independent
+Next, measure admission and block latency with concurrent reads,
+simulations and representative traffic. Compare the default profile
+and the optional pool separately. Package consensus and the native
+application for installation without Python. Keep BDS indexing, dashboards
+and wallet proof generation outside the validator process. Independent
 host recovery and operational readiness remain open.
 
 The final qualification must start a fresh validator and recover a stopped
