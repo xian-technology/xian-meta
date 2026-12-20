@@ -196,17 +196,41 @@ installing the correct files, the restore survived interruption during
 finalization and after durable commit before acknowledgement. Independent
 restores agreed on the height-43 checkpoint and all 320 stored rows.
 
-Use plain text or omit comments on source changes. The current approval hash
-sorts object fields, while the generated IR comment reflects their input
-order. Decide how to handle structured comments before launch. Preserve the
-exact approved files for replay.
+### Source comments and rejected batches on 20 December 2026
+
+The node and replay host at `4f5fa493` require a JSON string when a source
+change supplies `comment`. Omitting it still means empty text. This keeps
+object field order out of the generated IR comment. The governance UI at
+`89daf95` enforces the same rule and requires a fresh hash after a pasted
+bundle changes. Preserve the approved files for replay.
+
+The [native replay host](https://github.com/xian-technology/xian-abci/tree/82218072/native-app)
+at `82218072` with `xian-contracting` at `98c897ab` rejects a proposal at its
+first admission failure. When sent directly to FinalizeBlock, a refused
+transaction gets an error receipt and consumes no nonce, fee or block
+budget. Valid neighbors execute in order. Admitted calls that fail during
+execution still consume their nonce.
+
+Direct tests compared 72 blocks across paid, free, strict and governance
+histories. All 1,274 response frames, 695 receipts and 72 state roots
+matched Python, including 47 batches rejected during proposal checks.
+The earlier 62-block corpus also matched. These tests deliberately bypassed
+proposal acceptance for direct finalization.
+
+Five local validators running the Python application agreed on 17 receipts
+with a plain-text source patch and a fee change at height 40. Native replay
+of the fresh archive and the earlier archive recovered from interruptions
+during finalization and after durable commit. Both reached their respective
+height-43 checkpoints and matched Python on all 320 stored rows per archive.
 
 ### Remaining acceptance checks
 
-Next, compare direct finalization of rejected batches, including transaction
-results, fee and nonce effects, and recovery. The remaining work includes
-native genesis, live proposal construction and admission, optional runtime
-features, queries, simulation and live recovery.
+Next, initialize a fresh native store from the same genesis as Python,
+without the Python seed step. Compare InitChain replies, validators,
+all stored rows, the application hash and first committed block. Exercise
+restart and repeated initialization before using native genesis for replay.
+Remaining work includes live proposal construction and admission, optional
+runtime features, queries, simulation and live recovery.
 
 The final qualification must start a fresh validator and recover a stopped
 one on a host without a Python interpreter or Python application process.
