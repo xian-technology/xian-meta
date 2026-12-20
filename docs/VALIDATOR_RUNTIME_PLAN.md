@@ -417,16 +417,33 @@ the earlier miss remains unknown. Ordering applies within the proposer's
 bounded list and never changes nonce validity. Wait for a successful
 receipt before sending the next required payment.
 
+### Python-free validator packaging on 20 December 2026
+
+The [local image and rehearsal](https://github.com/xian-technology/xian-stack/blob/main/docs/VALIDATOR_IMAGE.md)
+package Rust consensus and the application as separate processes. The
+Linux ARM64 image ran as UID 10001 with a read-only root and one private
+volume per validator. The host ran Python clients and wallet tools. The
+containers had no Python interpreter, Python library or source mounts.
+
+Both standard and MatRiCT passed two five-node rehearsals including paid
+execution, simulation, voting and proposing on every validator, full restart
+and catch-up after a forced stop. The private wallet also recovered, spent
+and withdrew funds. A repeated spend was rejected after restart. Separate
+mixed-load networks committed all 1,152 transfers per profile. Thirty
+scheduled MatRiCT reads went unsent. These are functional checks on one
+Docker host.
+
+Four certified histories restored twice inside offline containers and
+re-exported identically. Fresh Rust and Python restores of the two new
+mixed-load archives matched all five stopped validators at each height.
+Full-store snapshot export and restore still use the Python inspector.
+
 ### Remaining acceptance checks
 
-Package consensus and the native application for installation without
-Python. Keep BDS indexing, dashboards and wallet proof generation outside
-the validator process. Repeat sustained load and recovery on independent
-release hosts with realistic network delays before setting capacity targets
-or changing limits.
-
-The final qualification must start a fresh validator and recover a stopped
-one on a host without a Python interpreter or Python application process.
-Exercise voting, proposing, executing, committing and catching up with the
-Python developer tools running separately. Keep the existing application on
-live validators until that qualification passes.
+Keep the current signed deployment in place. Qualify the package on
+independent Linux hosts without Python, including installation, signing
+continuity, fresh startup, restart, voting, proposing and catch-up under
+sustained traffic with realistic network delays. Keep indexing, dashboards
+and wallet proofs external. Close the snapshot inspection dependency and
+align the operator home layout, release manifest and signed image checks
+before switching the deployment workflow.
