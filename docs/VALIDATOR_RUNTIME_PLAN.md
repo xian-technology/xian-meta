@@ -436,7 +436,31 @@ Docker host.
 Four certified histories restored twice inside offline containers and
 re-exported identically. Fresh Rust and Python restores of the two new
 mixed-load archives matched all five stopped validators at each height.
-Full-store snapshot export and restore still use the Python inspector.
+
+### Native snapshot inspection and recovery
+
+The unsigned validator image now uses Rust for full-store snapshot export,
+inspection and recovery. The [operator guide](https://github.com/xian-technology/xian-stack/blob/main/docs/VALIDATOR_IMAGE.md)
+describes the separate `init-snapshot` path. The standalone consensus CLI
+retains its default inspector for existing installations. The container
+selects `xian-replay` explicitly. The archive format, certificate verification,
+trust inputs and consensus rules are unchanged.
+
+Inspection checks the stored policy and committed marker and recomputes
+the application root without writing to LMDB. It does not replace checking
+the certified successor and trusted checkpoint. After preflight the installer
+publishes the recovery proof and chain before making the application database
+available. A retry will refuse a multiply linked database from a previous
+installation. Use a fresh non-signing destination in that case.
+
+Both profiles passed sequential five-validator rehearsals on Linux ARM64.
+After stopping one validator the remaining four committed another payment.
+A fresh replica with only the stopped peer's transport identity restored a
+witnessed snapshot, caught up and agreed on receipts, balances and the
+certified checkpoint. Four archives, including two earlier mixed-load
+histories, re-exported byte for byte in isolated containers. These checks
+cover single-host recovery. They do not qualify signer replacement or a
+production deployment.
 
 ### Remaining acceptance checks
 
@@ -444,6 +468,5 @@ Keep the current signed deployment in place. Qualify the package on
 independent Linux hosts without Python, including installation, signing
 continuity, fresh startup, restart, voting, proposing and catch-up under
 sustained traffic with realistic network delays. Keep indexing, dashboards
-and wallet proofs external. Close the snapshot inspection dependency and
-align the operator home layout, release manifest and signed image checks
-before switching the deployment workflow.
+and wallet proofs external. Align the operator home layout, release manifest
+and signed image checks before switching the deployment workflow.
