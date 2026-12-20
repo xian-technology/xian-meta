@@ -325,14 +325,62 @@ less. This same-host exercise covers functional compatibility. The
 [optional pool launch checks](MAINNET_LAUNCH_PLAN.md#optional-shielded-pool)
 remain open.
 
+### Local contention qualification on 20 December 2026
+
+Four sequential five-validator runs used the same Rust builds as the
+optional pool rehearsal. Standard and MatRiCT ran separately on one
+arm64 Mac. Both used paid transfers. MatRiCT also changes account and
+validator signatures, so the difference covers the whole profile.
+
+With 24 senders waiting for admission, all transfers committed in five
+paired trials at 72 transfers per second with and without 200 mixed
+reads and simulations per second. At higher rates, a later nonce could
+commit while an earlier admitted transfer was still pending. In six-second
+trials at 288 and 480 transfers per second, standard missed 0 and 59
+transfers and MatRiCT missed 30 and 92. All five stores confirmed the
+higher nonces and exact recipient balances. A sender that needs every
+payment to execute should wait for its successful receipt before sending
+the next. Admission alone gives no inclusion guarantee.
+
+Fresh networks then used 480 senders waiting for commitment and 240
+mixed reads per second. All 10,560 transfers per profile committed.
+The table includes the time to drain the last block in the achieved
+rate. The last column also includes waiting to submit behind an earlier
+payment. The two targets ran for 40 and 10 scheduled seconds respectively.
+
+| Profile | Target transfers/s | Committed/s | Admission p95 (ms) | Broadcast to commit p95 (ms) | Scheduled to commit p95 (ms) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Standard | 144 | 142.5 | 19 | 1,302 | 1,302 |
+| MatRiCT | 144 | 141.8 | 53 | 1,392 | 1,392 |
+| Standard | 480 | 427.8 | 76 | 1,198 | 1,662 |
+| MatRiCT | 480 | 252.6 | 89 | 2,192 | 8,532 |
+
+Neither profile sustained the peak target. Some scheduled reads went
+unsent under load. A separate burst test directed 24 simulations at one
+node ten times. The worker limit returned 204 busy replies on standard
+and 209 on MatRiCT. Bound simulation concurrency and back off on busy
+replies. All 40 private wallet simulations across five nodes succeeded
+during the lower-rate MatRiCT run, including both payments and withdrawal.
+While a validator was offline for four blocks and rejoining, confirmation
+p95 reached about five seconds on both profiles. All five validators
+agreed on blocks and receipts. Independent Rust and Python restores of
+all four certified archives matched every row on the five stopped nodes.
+
+Separate application tests repeated identical histories with quiet,
+shared-client and separate-process readers. Four concurrent read and
+simulation loops in another process reduced median paired throughput
+by 13.8% on standard and 10.8% on MatRiCT. Admission accounted for
+the largest increase in elapsed time. The 60 application runs preserved
+the response bytes and state root within each matching input group.
+Profile admission under load before changing worker counts.
+
 ### Remaining acceptance checks
 
-Next, measure admission and block latency with concurrent reads,
-simulations and representative traffic. Compare the default profile
-and the optional pool separately. Package consensus and the native
-application for installation without Python. Keep BDS indexing, dashboards
-and wallet proof generation outside the validator process. Independent
-host recovery and operational readiness remain open.
+Package consensus and the native application for installation without
+Python. Keep BDS indexing, dashboards and wallet proof generation outside
+the validator process. Repeat sustained load and recovery on independent
+release hosts with realistic network delays before setting capacity targets
+or changing limits.
 
 The final qualification must start a fresh validator and recover a stopped
 one on a host without a Python interpreter or Python application process.
