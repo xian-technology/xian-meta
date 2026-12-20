@@ -113,7 +113,7 @@ The installed implementation never changes in response to a runtime error.
 Keep the tested source pairs together for release qualification and repeat
 recovery on independent hosts before deployment.
 
-## Phase 3 — Optional Python on validators
+## Phase 3 — Validators without Python
 
 Qualify a Rust-only validating process against the same chain, protocol
 and recovery corpus. Evaluate combining processes separately, after measuring
@@ -178,9 +178,38 @@ first partway through the finalize reply and then after the durable commit
 before acknowledgement. It resumed to the trusted height-15 checkpoint
 and verified a repeated restore. All five validators ran on one host.
 
-The next acceptance checks are governed patch execution and behavior on
-direct finalization of rejected batches. Optional proof features remain out
-of scope for this replay path.
-Live proposal construction, admission, queries, simulation, independent
-genesis setup and live network recovery still need qualification. Keep
-the Python application in every live validator until those gates pass.
+### Governed patch replay on 20 December 2026
+
+The [native replay host](https://github.com/xian-technology/xian-abci/tree/0490a197/native-app)
+at `0490a197` uses `xian-contracting` at `98c897ab`. Rust loads local
+bundles, compiles replacement source, checks approvals, stages ordered
+changes and records execution hashes before calculating the state root.
+Two signed test histories compared 12 committed blocks and three refused
+finalizations with Python. The earlier 62-block corpus still matched.
+
+Five strict validators on one host ran the existing Python application.
+Normal and emergency proposals changed the same value at height 40. All
+five agreed on both execution hashes and 17 transaction receipts. The next
+call used the new code and fee minimum. With the resulting certified
+archive, missing and mismatched bundles stopped Rust at activation. After
+installing the correct files, the restore survived interruption during
+finalization and after durable commit before acknowledgement. Independent
+restores agreed on the height-43 checkpoint and all 320 stored rows.
+
+Use plain text or omit comments on source changes. The current approval hash
+sorts object fields, while the generated IR comment reflects their input
+order. Decide how to handle structured comments before launch. Preserve the
+exact approved files for replay.
+
+### Remaining acceptance checks
+
+Next, compare direct finalization of rejected batches, including transaction
+results, fee and nonce effects, and recovery. The remaining work includes
+native genesis, live proposal construction and admission, optional runtime
+features, queries, simulation and live recovery.
+
+The final qualification must start a fresh validator and recover a stopped
+one on a host without a Python interpreter or Python application process.
+Exercise voting, proposing, executing, committing and catching up with the
+Python developer tools running separately. Keep the existing application on
+live validators until that qualification passes.
