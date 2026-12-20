@@ -4,7 +4,9 @@ Keep Python a first-class language for writing contracts, testing, simulation,
 deployment, the SDK and operator tools. Move responsibility for deciding and
 persisting a block into Rust in independently verifiable steps. The long-term
 goal is a validator that can follow the chain, propose, execute, commit and
-recover without a Python interpreter. Today the Python application is required.
+recover without a Python interpreter. The supported deployment still requires
+the Python application. A private five-validator rehearsal has exercised
+consensus and recovery with Rust application processes.
 
 This plan links the [single engine](XIAN_SINGLE_ENGINE_PLAN.md) and
 [throughput](TRANSACTION_THROUGHPUT_OPTIMIZATION_PLAN.md) work. It does not
@@ -246,13 +248,38 @@ checkpoints and matched Python on all 320 rows. A separate run used only
 the Rust application and Malachite for initialization, replay and restart.
 The 62-block and 72-block comparison suites passed from fresh stores.
 
+### Native transaction admission and proposal construction on 20 December 2026
+
+The [native application](https://github.com/xian-technology/xian-abci/tree/ef803494/native-app)
+at `ef803494` with `xian-contracting` at `d4593c68` handles CheckTx,
+RecheckBatch and PrepareProposal. The Python and native hosts share Rust
+ordering for adjacent compact spends. The private `serve` command accepts a
+consensus connection and an admission connection. A single application
+thread owns the VM and reads the committed parent until CommitBlock.
+
+Across seven histories and 134 blocks, all 13,745 replies matched Python
+byte for byte in each of two runs. One restarted the native application
+every block. The other kept a session open for each history. Each run
+included 8,316 individual checks, 597 batch rechecks and 2,415 proposal
+selections. Separate tests verified fee reservation boundaries and parent
+visibility across funding, enrollment, rotation, account creation and a
+governed fee change.
+
+Five local validators ran Malachite and the Rust application with no Python
+application process. One stopped at height 18 and rejoined after four blocks.
+All five agreed on the checkpoint at height 22, applied the source and fee
+changes at height 40 and agreed on all 17 receipts. The old fee was rejected
+and the new fee succeeded at the same nonce. All 320 stored rows matched at
+height 43, including independent Python and Rust restores from the certified
+archive. Python ran the test driver on the same host. Deployment defaults
+are unchanged.
+
 ### Remaining acceptance checks
 
-Next, qualify native transaction admission and proposal construction.
-Compare CheckTx, RecheckBatch and PrepareProposal against Python on the
-same queued transactions, including nonce gaps, account changes, fee
-limits, ordering and byte limits across commits. Remaining work includes
-optional runtime features, queries, simulation and live recovery.
+Next, qualify the native read connection, queries and simulation against
+Python on the same committed states. Optional runtime features, admission
+latency under load, recovery across independent hosts and operational
+readiness remain open.
 
 The final qualification must start a fresh validator and recover a stopped
 one on a host without a Python interpreter or Python application process.
