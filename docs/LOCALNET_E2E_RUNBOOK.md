@@ -19,13 +19,16 @@ make localnet-e2e LOCALNET_E2E_SUITE=full
 make release-safety
 ```
 
-`make localnet-e2e` provisions and cleans up a fresh Malachite network. It
-checks chain health and agreement, signed payments and
-contract rollback, BDS recovery, governed fees, block ordering, crash and
-quorum recovery, observer catch-up, and committed nonce cancellation. Select the `dex`,
-`x402`, or `load` suite for those workflows. The `full` suite adds exhaustive
-contract and accounting cases, deeper governance, shielded flows, state
-patches, snapshot restore, resource limits, and replay.
+`make localnet-e2e` defaults to the core chain lifecycle checks. These cover
+payments, contract rollback, BDS recovery, governed fees, private transfers,
+block ordering, crash and quorum recovery, observer catch-up and nonce
+cancellation. Full qualification broadens the application and governance
+checks and includes state patches, resource limits, snapshot restoration,
+replay and live pruning on an isolated network.
+
+Branch and pull request validation runs a smaller smoke test. Localnet Safety
+and the tagged release gate run the full suite. See the [trigger table](../../xian-docs-web/node/localnet-e2e.md#when-each-suite-runs)
+for the schedule and manual entry points.
 
 `make release-safety` runs repository validation and the full native suite.
 The E2E run produces phase evidence and a node report.
