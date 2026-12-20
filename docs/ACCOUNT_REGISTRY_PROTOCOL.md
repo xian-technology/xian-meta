@@ -90,5 +90,10 @@ blocks. A second action from the transitioning sender in the same proposal is
 rejected. Proposal checks and replay reproduce the same authorization, nonce,
 fee, record and application root. Queries and caches confer no authority.
 
+Under `xian-account-authorization-3`, spends and account transitions share
+one nonce sequence. The first nonce is between 0 and 1,023 inclusive.
+Each subsequent nonce advances by 1 to 1,024 from that sender's previous
+nonce in block order. Mempool admission uses only committed state.
+
 See [the CometBFT security profile](COMET_ACCOUNT_SECURITY.md) for suite
 selection, chain migration, validator keys and bootstrap trust.

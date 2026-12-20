@@ -33,9 +33,9 @@ epoch without changing this ID. The current recovery pair approves either
 replacement and each incoming role proves possession. Keep
 the recovery backup physically separate from routine signing material.
 
-The candidate requires execution revision `xvm-execution-17`, compiler
-admission `xian-admission-6`, transaction admission `xian-fastpath-admission-4`
-and account authorization `xian-account-authorization-2`. Genesis, persisted
+The candidate requires execution revision `xvm-execution-21`, compiler
+admission `xian-admission-9`, transaction admission `xian-fastpath-admission-6`
+and account authorization `xian-account-authorization-3`. Genesis, persisted
 state and snapshots must match the node's execution policy.
 The stricter suite is a coordinated consensus change. An Ed25519 signature
 obtained after Ed25519 breaks cannot establish prior ownership of an
