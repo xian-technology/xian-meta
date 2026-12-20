@@ -274,12 +274,39 @@ height 43, including independent Python and Rust restores from the certified
 archive. Python ran the test driver on the same host. Deployment defaults
 are unchanged.
 
+### Native reads and simulation on 20 December 2026
+
+The private application in `xian-abci` at `42f81fa4` uses `xian-contracting`
+at `ba6683a7` for isolated contract views and simulation. Malachite can open
+a one-request read connection before or alongside consensus. Only committed
+state is visible. A simulation pins one parent across all fee estimates and
+starts each trial on a fresh VM view. Ordinary queries still share the
+application thread with consensus. Slow simulations occupy a worker slot
+until they finish, even if the caller times out.
+
+The native client and Python reference returned 10,217 identical framed
+replies across the history and pagination tests. These included 3,240
+unchanged reads between finalization and commit. Two performance responses
+matched after checking and removing the process ID and timestamp. A separate
+446 simulations matched byte for byte. All 28 signed transfers funded with
+the estimate succeeded. One chi less failed in each corresponding history.
+
+Five local validators ran Rust consensus and application processes. One
+rejoined after missing four blocks. Both simulation encodings predicted a
+change from 2 to 3 at 250 chi before the source and fee changes at height
+40 and from 80 to 90 at 5,000 chi afterwards. The simulated calls left
+state and nonce unchanged. The real call returned 90 and used 5,000 chi.
+All five agreed on 17 receipts and all 320 stored rows at height 43.
+Independent Rust and Python restores matched the certified archive.
+Python ran the driver on the same host. Deployment defaults are unchanged.
+
 ### Remaining acceptance checks
 
-Next, qualify the native read connection, queries and simulation against
-Python on the same committed states. Optional runtime features, admission
-latency under load, recovery across independent hosts and operational
-readiness remain open.
+Next, qualify optional runtime features against Python and document which
+services must run separately. Enabled proof features and BDS are outside
+the tested native profile. Measure admission and block latency with
+concurrent reads, simulations and representative traffic. Independent
+host recovery and operational readiness remain open.
 
 The final qualification must start a fresh validator and recover a stopped
 one on a host without a Python interpreter or Python application process.
