@@ -33,6 +33,40 @@ validator updates, app hashes and replay of archived decisions. Include a
 five-validator agreement and recovery run. A lower sender peak alone says
 nothing about disk retention or sustained capacity on deployment hardware.
 
+### Local qualification on 20 December 2026
+
+The first implementation is in `xian-contracting` at `8ef4c6de` and
+`xian-abci` at `01805fba`. Compact VM results release redundant values after
+encoding. The application assembles receipts once and drains the connection
+every 64 KiB. Rust shares the input frame during decoding and releases the
+reconstructed decision after comparing it with the archive.
+
+On one arm64 Mac, each live trial ran a single validator through three
+blocks of 1,000 paid calls returning 100,000 ASCII characters each. Restore
+trials used the same signed 12-block archive from the original build.
+The table gives median whole-process peak RSS in MiB across three fresh
+processes per build and scenario. The two processes can peak at different
+times. The baselines were `a89abe5a` and `3df6950c`, respectively.
+
+| Scenario | Application before | Application after | Rust node before | Rust node after |
+| --- | ---: | ---: | ---: | ---: |
+| Live | 770 | 281 | 1,015 | 784 |
+| Restore | 769 | 279 | 1,449 | 1,310 |
+
+All six measured restores matched the archive. Two additional restores
+compared the complete private replies, including the length prefixes.
+All 12 pairs matched in length and SHA-256 digest. The three largest
+replies were about 101.34 MB each. In a separate five-validator
+rehearsal, one application disconnected after the first 64 KiB of a reply.
+The other four advanced. After restart all five agreed on the block and
+application hashes, receipts and test balances. The write applied once.
+A later rejected write left the contract counter unchanged.
+
+The final journal file sizes were unchanged in both comparisons. Before
+setting hardware requirements, measure sustained disk growth, concurrent
+RPC and index traffic, and recovery on independent machines. The Rust node
+still holds a complete frame and stores the full canonical decision.
+
 ## Phase 2 — Rust ownership of the block lifecycle
 
 Keep the versioned application boundary while porting one responsibility at
