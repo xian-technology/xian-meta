@@ -1,68 +1,32 @@
 # IntentKit Stack Integration
 
-## Goal
+Run `xian network localnet start --intentkit` to attach IntentKit to a
+native Malachite localnet. Plain localnet startup has no Docker dependency.
 
-Integrate `xian-intentkit` cleanly into the Xian technology stack without
-turning it into another repo-local subsystem of `xian-stack`.
+## Ownership and lifecycle
 
-The design constraint is important:
+- `xian-cli` passes the enable flag and optional frontend and API port
+  overrides to the stack when starting the localnet.
+- `xian-stack` creates a separate Compose project for the localnet home.
+  It derives `intentkit/stack.env` under that home from the fork's
+  `.env.example`, operator settings and the running node's chain identity.
+  Before reporting success, it verifies the first validator's identity
+  from the API container.
+- `xian-intentkit` owns the Compose services, app settings, scheduling
+  and indexed event delivery. The stack layers local port, SDK and
+  networking settings over the fork's Compose file.
 
-- `xian-intentkit` is its own product and repo
-- it changes independently
-- the Xian stack should manage it without copying its internals
+Stopping the localnet stops the containers and retains their volumes and
+encryption keys.
 
-## Ownership
+## Event delivery
 
-### `xian-intentkit`
-
-- owns its own Compose topology
-- owns its own app env contract
-- owns its own backend, frontend, and channel services
-- remains consumable outside the Xian node stack
-
-### `xian-stack`
-
-- owns the adapter layer
-- owns the generated env handoff for stack-managed runs
-- owns the published local ports for stack-managed runs
-- owns backend start/stop/status/endpoints/health integration
-
-### `xian-cli`
-
-- owns the operator-facing flags and node-profile fields
-- persists whether stack-managed `xian-intentkit` is enabled for a node profile
-- passes that posture into the `xian-stack` backend
-
-## Integration Contract
-
-The stack-managed integration uses these principles:
-
-1. `xian-stack` does not copy `xian-intentkit` services into its own main
-   Compose file.
-2. `xian-stack` runs `xian-intentkit` as a separate Compose project with a
-   thin stack-owned override file.
-3. `xian-stack` generates `xian-intentkit/deployment-v4/stack.env` from
-   `xian-intentkit/.env.example`, current operator env, and stack-derived Xian
-   values.
-4. `xian-cli` stores only the operator-level posture in the node profile:
-   enabled flag, network slot, and published ports.
-
-That preserves repo independence and keeps merge pressure low when the upstream
-IntentKit repo changes.
-
-## Development lifecycle
-
-The stack layers its port, SDK and networking settings over the fork's root
-Compose file. The API owns scheduling. The `xian-events` service delivers
-indexed events. Stack health requires both services, the frontend, database,
-Redis and object storage. The Docker stack uses project
-`xian-intentkit-stack-v4` by default, with separate v4 volumes.
-
-For native development, `xian network localnet start --intentkit` selects
-`xian-localnet` and uses the first validator's verified RPC identity. Each
-home has its own Compose project and `intentkit/stack.env`. The stack stops
-the containers with the localnet and retains volumes and encryption keys.
-Plain localnet startup has no Docker dependency.
+The `xian-events` service subscribes with `xian.event='Tx'`. A matching
+`xian/event/Tx` notification identifies the contract, event name and
+committed height. For example, a successful transfer can wake the
+`currency.Transfer` trigger. The service reads indexed events through
+that height and tracks its position for replay. Enable BDS for indexed
+event delivery. Basic wallet and transaction flows only need RPC access.
 
 ## Network Slot Mapping
 
@@ -81,16 +45,5 @@ The stack adapter passes through these deployment values:
 - `XIAN_INTENTKIT_PRICE_SOLANA_MINT`
 - `XIAN_INTENTKIT_PRICE_MARKET_URL`
 
-The adapter writes those into the selected network slot inside
-`xian-intentkit/deployment-v4/stack.env`.
-
-This keeps `xian-intentkit` generic while still allowing the live Xian network
-deployment to use the bridged Solana token for pricing.
-
-## BDS Note
-
-Basic Xian wallet and transaction flows only need RPC reachability.
-
-Indexed Xian features inside `xian-intentkit` are strongest when the node has
-BDS enabled, because event and indexed-transaction paths rely on the ABCI query
-surface exposed by that posture.
+The adapter writes these settings to the selected network slot in the
+localnet home's `intentkit/stack.env`.
