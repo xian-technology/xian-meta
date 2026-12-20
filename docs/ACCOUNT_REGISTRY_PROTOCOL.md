@@ -58,7 +58,7 @@ The node requires the suite and epoch of the committed role. A v1 registered
 spend uses canonical outer `xian_account_v1` JSON in the historical ASCII-hex
 wire form, with `auth.scheme = ed25519_ml_dsa_65_v1` and a hex `signature`.
 The compact binary form is the sole encoding for a v2 ordinary spend.
-CometBFT hashes the exact wire bytes for the transaction ID. A wallet selects
+Xian hashes the exact wire bytes for the transaction ID. A wallet selects
 the format from trusted chain policy before submission.
 
 ## Account operations
@@ -95,5 +95,4 @@ one nonce sequence. The first nonce is between 0 and 1,023 inclusive.
 Each subsequent nonce advances by 1 to 1,024 from that sender's previous
 nonce in block order. Mempool admission uses only committed state.
 
-See [the CometBFT security profile](COMET_ACCOUNT_SECURITY.md) for suite
-selection, chain migration, validator keys and bootstrap trust.
+See [Malachite cryptography](MALACHITE_CRYPTOGRAPHY.md) for validator and peer identity.

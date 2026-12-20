@@ -60,7 +60,7 @@ at a time on the laptop; zk last (slow to compile). Every step: determinism camp
 
 ## Not ported (and why)
 Nonce/CheckTx/mempool policy (node-local), rebalance/evidence decisions (only their transaction runs in the
-engine), BDS/queries/CLI (tooling; their bytes go through the Rust encoder), SDK types (display only), CometBFT
+engine), BDS/queries/CLI (tooling; their bytes go through the Rust encoder), SDK types (display only), RPC
 events (not consensus), Block-STM (separate, deferred).
 
 ## Risks

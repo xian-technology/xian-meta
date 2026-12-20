@@ -34,14 +34,14 @@ This design applies to:
 ## Non-Goals
 
 - Reusing the same raw private-key bytes across Ed25519 and secp256k1.
-- Replacing CometBFT validator consensus keys with Ethereum-style keys.
+- Replacing validator consensus keys with Ethereum-style keys.
 - Supporting every Ethereum signing mode in the first version.
 - Supporting ambiguous or non-canonical account identifiers.
 - Supporting mixed legacy and typed account identifiers indefinitely.
 
 ## Core Decisions
 
-1. Validator consensus keys stay `ed25519`.
+1. Validator consensus keys follow the chain policy.
 2. Transaction accounts support multiple authorization schemes.
 3. Xian uses typed account identifiers, not ambiguous bare strings.
 4. The same mnemonic may derive multiple account families, but each family keeps
@@ -54,8 +54,7 @@ This design applies to:
 
 ## Terminology
 
-- `consensus key`: the validator key used by CometBFT consensus. This remains
-  `ed25519`.
+- `consensus key`: a key used by a validator to sign consensus messages.
 - `transaction account`: the identity used as `payload.sender` for Xian
   transactions.
 - `account family`: the identifier family of the transaction account, for
@@ -71,11 +70,7 @@ This design applies to:
 
 ### Consensus Keys
 
-Consensus keys remain unchanged:
-
-- CometBFT validator keys stay `ed25519`.
-- node keys stay `ed25519`.
-- validator address derivation remains whatever CometBFT currently uses.
+The chain selects its validator signature suite independently of transaction accounts.
 
 This design does not alter validator consensus identity.
 

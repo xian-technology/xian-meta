@@ -16,8 +16,6 @@ Files:
 
 - [V2 numeric specification](NUMERIC_PROFILE_V2.md) defines exact arithmetic and interchange for fresh V2 networks.
 - [Fresh Malachite Release Gate](MAINNET_LAUNCH_PLAN.md#fresh-malachite-release-gate) defines launch qualification for the current consensus engine.
-- [Historical account and validator security on CometBFT](COMET_ACCOUNT_SECURITY.md) records the opt-in suite and migration boundary for that engine.
-- [Historical Malachite node design](MALACHITE_NODE_DESIGN.md) records the November v0.8.2 proposal, with its [proposed cryptography](MALACHITE_CRYPTOGRAPHY.md) and [implementation and benchmark plan](MALACHITE_IMPLEMENTATION_PLAN.md).
 - [Fresh-genesis contract language](FRESH_GENESIS_CONTRACT_LANGUAGE.md) defines the proposed source subset, numeric rules, application evidence and delivery gates.
 - [CHAIN_EXECUTION_PROFILES_PLAN.md](CHAIN_EXECUTION_PROFILES_PLAN.md): proposed compiler/runtime extension contracts and delivery gates for new chains selecting their own language, costs and VM at genesis
 - `ARCHITECTURE.md`: what `xian-meta` owns and where its boundaries are
@@ -25,14 +23,13 @@ Files:
 - `WORKSPACE.md`: progressive-disclosure front door for the sibling repo layout
 - `REPO_CONVENTIONS.md`: the common structure that the main repos should follow
 - `OPERATIONAL_LOGGING.md`: shared record structure, diagnostic scope and retention ownership
-- [Node profile contract](NODE_PROFILE_CONTRACT.md) defines the schema shared by CLI and Ansible.
 - `CHANGE_WORKFLOW.md`: the common pre-push workflow for docs impact and validation
 - `CODE_GRAPH_WORKFLOW.md`: local graph freshness, directed dependencies, and cross-repo verification
 - `CODE_GRAPH_COMPARISON.md`: source-reviewed Graphify/GitNexus comparison and reproduction
 - `CODEBASE_CONSISTENCY_AUDIT.md`: verified cross-repo protocol, dependency, signing, and bootstrap inconsistencies
 - `TRANSACTION_ENCODING_CONTRACT.md`: canonical wire fixtures and shared runtime encoding requirements
 - `MAINNET_LAUNCH_PLAN.md`: future public-network launch checklist for the current codebase
-- [Oracle authorization V2](ORACLE_AUTHORIZATION_V2.md): proposed transaction-bound price authorization, exact stock-0.40 constraints and production gates for optional financial applications
+- [Oracle authorization V2](ORACLE_AUTHORIZATION_V2.md): proposed transaction-bound price authorization, validator attestations and production gates for optional financial applications
 - `COMPILER_RUNTIME_LAUNCH_STATUS.md`: reconciled compiler/runtime readiness status
 - `README_TEMPLATE.md`: the shared root README shape for the main repos
 - `FOLDER_README_TEMPLATE.md`: the short per-folder entrypoint template
@@ -43,10 +40,8 @@ Files:
 - `XIAN_SINGLE_ENGINE_PLAN.md`: migration record for the single Rust execution engine, including the approved decisions and proof gates
 - [Transaction throughput optimization plan](TRANSACTION_THROUGHPUT_OPTIMIZATION_PLAN.md):
   proposed cross-repo admission reuse, queue handling, receipt optimization and
-  measurement gates, with the
-  [November 2026 baseline](TRANSACTION_THROUGHPUT_BASELINE_2026_11_19.json)
+  measurement gates.
 - `XIAN_VM_PARALLEL_EXECUTION_PLAN.md`: execution-speed roadmap (serial host speedups and a Rust block loop now, Block-STM threading deferred, with the measurements behind that order) and the deterministic, access-spec-driven design for any future parallel executor (the speculative process-pool executor was removed)
-- `COMETBFT_TO_SEI_MIGRATION_MEMO.md`: evaluation of what a move from CometBFT to Sei's integrated chain stack would actually mean for Xian and why it is not a drop-in swap
 - `XIAN_MISSION_AND_PRODUCT_STRATEGY.md`: shared mission, principles, and product direction for Xian
 - `XIAN_X402_EXACT_PROFILE.md`: first native-Xian x402 exact-payment profile for HTTP 402 paid API requests
 - `GOLDEN_PATH_ROADMAP.md`: phased cross-repo implementation roadmap for the product thesis

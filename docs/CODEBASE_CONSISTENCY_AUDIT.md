@@ -94,8 +94,6 @@ metering; the shipped NFT checker, automatic discovery, profiles and activity
 pass against the corrected localnet. See
 [the foreign-storage validation](../../xian-stack/docs/FOREIGN_STORAGE_VALIDATION.md)
 for the implementation, 891 runtime tests, native/product gates and both replays.
-The [initial live report](../../xian-stack/docs/LOCALNET_CONSISTENCY_VALIDATION.md)
-preserves the original failure evidence and broader test coverage.
 The scope and numbered reproductions below describe the original audit stage.
 
 ## Scope and method

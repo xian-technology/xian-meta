@@ -19,9 +19,9 @@ def _paths() -> dict[str, str]:
     if os.environ["XIAN_ISOLATION_REPO"] == "xian-abci":
         from xian.constants import Constants
 
-        node_home = Constants.COMETBFT_HOME
+        node_home = Constants.NODE_HOME
     else:
-        node_home = Path.home() / ".cometbft"
+        node_home = Path.home() / ".xian"
     storage_home = constants.STORAGE_HOME
     paths = {"home": Path.home(), "node_home": node_home, "storage_home": storage_home}
     roots = [
@@ -40,7 +40,7 @@ def _use_node_fixture(request) -> None:
         request.getfixturevalue("node_fixture")
         from xian.constants import Constants
 
-        assert Constants.COMETBFT_GENESIS.is_file()
+        assert Constants.GENESIS.is_file()
 
 
 def _write_state(token: str, paths: dict[str, str]) -> None:

@@ -108,7 +108,6 @@ architectures that are ideologically pure.
 
 Examples:
 
-- using CometBFT is acceptable if it improves reliability and operations
 - using a native tracer or a future VM is acceptable if it improves
   determinism, safety, or maintainability
 - rejecting those options purely to preserve an all-Python story is not a good

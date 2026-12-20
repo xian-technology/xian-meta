@@ -1,10 +1,5 @@
 # Transaction Throughput Optimization Plan
 
-Status as of 26 November 2026. The serial admission, proposal, and receipt
-changes are on main. Sustained capacity on separate Linux validator hosts
-still needs measurement. The original implementation sequence and baseline
-remain below for reference.
-
 Improve successfully committed TPS and confirmation latency by removing
 repeated admission work and unnecessary conversions before designing parallel
 contract execution. Preserve transaction acceptance rules, ordered execution,
@@ -15,148 +10,6 @@ This is the shared contract between `xian-abci` (admission and block lifecycle),
 (workload generation, profiling and CI). Implementation details stay in those
 repos. The existing [parallel execution plan](XIAN_VM_PARALLEL_EXECUTION_PLAN.md)
 remains the reference for a future Block-STM executor.
-
-## November 2026 outcome
-
-The original tests used the serial Rust executor, required native VM receipts,
-stock CometBFT and the two-second proposal timeout. The current stack recipe
-adds a 2 ms local ABCI socket timer. [Account security and measurements](COMET_ACCOUNT_SECURITY.md). Main includes successful static admission
-reuse, chi-based proposal packing, and the streaming ABCI frame reader. The
-candidate window remains an opt-in experiment in the patched CometBFT build.
-In the closest 600/s pair it reduced p95 preparation time from 320 to 235 ms
-while committed throughput moved from 545 to 553 TPS. The two window-off
-runs differed by 157 TPS, so the experiment did not establish a throughput gain.
-
-The stock tests used five Linux ARM64 validators sharing one eight-CPU Docker
-Desktop VM, separate native transaction-index volumes, paid currency transfers,
-and BDS disabled. The image used ABCI `4d05aeb2`, Contracting `bd8adca7`
-(VM 0.1.4), and upstream CometBFT v0.40.0 at `0880b4d3`. The test explicitly
-set the two-second timeout later merged in ABCI `ad650d1` and Stack `91607f3`.
-The longer tests used the same image with the prepared transfer workload
-at Stack `b834422` and 2,400 senders.
-
-| Test | Result |
-| --- | --- |
-| 60 s at 500 submissions/s | 483 committed TPS during seconds 10–55. Confirmation p95 was 3.2 s and backlog stability was inconclusive. |
-| 60 s at 600 submissions/s | 412 committed TPS during seconds 10–55. Confirmation p95 was 58.7 s and backlog grew by about 153 transactions/s. |
-| Ten-minute hold attempts at 350, 450, and 500 submissions/s | The mempool reached its 50,000-transaction cap after 7:19, 4:05, and 3:41, respectively. Each run stopped before the full hold ended. |
-| Standalone 30 s burst at 600 submissions/s | All 18,000 receipts verified. The final block was observed 2.1 s after the nominal offer window ended. |
-
-For full blocks observed after two minutes in the aborted holds, 80–90%
-of the measured commit cycle was before `FinalizeBlock`. These runs
-establish local overload behavior. The short runs verified all receipts.
-The aborted holds preserved signed commit records through teardown.
-
-The four-worker Rust replay at `5cf3baee` used an access plan from a prior
-serial replay. All 61 replayed blocks matched the serial responses and app
-hashes. Local `FinalizeBlock` time fell 26–31% on independent contract calls
-and 5–6% on the mixed workload. Swaps on one pair ran serially. The timings
-exclude live dependency detection and retries. Keep the prototype out of the
-node runtime until representative workloads show a material end-to-end
-gain with those costs included.
-
-Repeat ten-minute holds with validators on separate Linux hosts using the
-intended indexing configuration. Record offered and committed TPS, backlog,
-confirmation latency, commit rounds, and drain after a short overload burst.
-A sustainable rate requires bounded backlog and confirmation latency within
-the deployment target. If proposal delays recur, trace where time is spent
-before changing execution.
-
-## Evidence and its limits
-
-The committed [baseline extract](TRANSACTION_THROUGHPUT_BASELINE_2026_11_19.json)
-records the image, measured source revisions, settings and selected observations.
-The experiment used an Apple M1, five ARM64 Docker validators sharing one
-8-CPU/approximately 7.65-GiB VM, paid metering, no BDS, and the throughput
-consensus profile. Transactions were simple `currency.transfer` calls with
-explicit nonces and 500 chi, signed before timing. All reported successful
-runs verified exact committed transaction hashes, receipt success, balances,
-nonces and agreement between the five validators.
-
-| Observation | Bounded load | Flooded queue |
-| --- | ---: | ---: |
-| Transactions in the profiled run | 3,000 | 6,000 |
-| Diagnostic committed TPS | 296.00 | 157.39 |
-| CheckTx calls, summed across five nodes | 30,147 | 110,167 |
-| CheckTx share of measured callback time | 44.69% | 54.77% |
-| Proposal packing share | 1.41% | 8.40% |
-| FinalizeBlock share | 47.44% | 33.12% |
-| Largest observed proposal packing call | 92.57 ms | 613.62 ms |
-
-These are application callback duration shares summed across validators, not
-CPU percentages or end-to-end wall-time shares. The profiler snapshots bracket
-post-run verification and its empty-block fence as well as submission. The two
-arms used different operation counts and ran sequentially on a growing chain;
-they motivate matched experiments rather than establish a causal speedup for
-any particular fix. Proposal timeout events are correlated observations, not
-proof that every timeout was caused by proposal packing.
-
-The unprofiled capacity investigation reached 365.30 TPS in one 5,000-transfer
-sample. Three 10,000-transfer runs had a 279.67-TPS median and a 201.51–347.18
-range. This variation is too wide to adopt those values as calibrated CI gates.
-The earlier 11–16.5k transactions/second figures in
-[the single-engine history](XIAN_SINGLE_ENGINE_PLAN.md) measure static admission,
-not complete transaction execution and consensus.
-
-Source inspection establishes the following:
-
-- CheckTx, PrepareProposal, ProcessProposal, FinalizeBlock and Commit share the
-  node's state-transition lock. Making admission cheaper can therefore help
-  block production as well as submission latency.
-- Each call to the native static admission function decodes the wire document,
-  verifies the signature and validates the canonical payload. No successful
-  static-admission result is currently reused between those node callbacks.
-- PrepareProposal scans the supplied candidate list even when the chi budget
-  is exhausted. At 500 supplied chi and a 500,000-chi block cap, at most 1,000
-  of these transfers fit in a block.
-- CheckTx also performs live balance, chi-rate and nonce-reservation work.
-  Its measured 55% share must not be described as signature-verification time.
-- `BlockExecutor.add(raw)` reparses transaction inputs. It does **not** repeat
-  the complete static signature-validation path. Its block-specific context
-  must be rebuilt even when immutable transaction inputs are reused.
-- `finalize_execute` combines native preparation/execution, Python outcome
-  conversion and receipt construction. Pure VM time has not been isolated.
-  Result assembly/encoding consumed about 29–30% of finalization time.
-
-## Planning estimate for committed TPS
-
-For prepared simple XIAN transfers on this same M1/five-validator Docker setup,
-use **approximately 600 committed TPS** as a planning number and **400–800 TPS**
-as the working range after the serial-path optimizations. Approximately
-**1,000 TPS** is a stretch target. These are engineering scenarios, not measured
-forecasts, statistical confidence intervals or implementation acceptance gates.
-They retain paid metering, current chi limits and successful-commit accounting.
-They do not describe SDK automatic submissions or a geographically distributed
-network.
-
-A sensitivity model anchored to the observed 279.67-TPS repeat median is:
-
-`TPS_after = TPS_before / (1 - p + p / s)`
-
-Here `p` is an **assumed** fraction of end-to-end time benefited by the changes,
-and `s` is the **assumed** combined acceleration of that fraction, including
-avoided repeated work. These assumptions are not obtained by adding the
-callback percentages: those percentages exclude parts of the wall clock.
-
-| Scenario | Assumed affected fraction p | Assumed acceleration s | Model result |
-| --- | ---: | ---: | ---: |
-| Conservative | 50% | 2x | 373 TPS, approximately 400 |
-| Central | 70% | 4x | 589 TPS, approximately 600 |
-| Optimistic | 80% | 5x | 777 TPS, approximately 800 |
-| Stretch | 85% | 6x | 959 TPS, approximately 1,000 |
-
-The central case requires substantial reductions in live admission and
-conversion work, plus less queue-related delay; a signature cache alone does
-not justify it. Fixed consensus/storage costs can hold the result below the
-working range. Conversely, eliminating repeated queue work and false round
-changes can produce gains that this simple fixed-fraction model does not
-capture. Step 0 must replace these assumptions with paired measurements.
-
-Reassess the estimate after steps 1 and 2. Do not select the best burst as the
-new reference, assume linear scaling with five validators, or forecast
-11–15k committed TPS from the admission-only microbenchmark. A future parallel
-execution implementation needs its own estimate after the serial baseline is
-measured.
 
 ## Design boundaries
 
@@ -184,7 +37,7 @@ flowchart LR
   Executor --> Output[Identical receipts events fees and state]
 ```
 
-Keep upstream CometBFT, paid fees, gas rules, chi caps and consensus defaults
+Keep the Malachite version, paid fees, gas rules, chi caps and consensus defaults
 unchanged in the primary comparison. Do not disable mempool rechecks, remove
 the state lock, skip signature checks on caller assertion, or omit receipt
 fields to produce a larger headline number. Storage layouts and timeout values
@@ -240,8 +93,8 @@ and keys remain temporary and excluded from public artifacts.
 
 Add diagnostic counters/timers for:
 
-- initial versus recheck requests (the ABCI adapter currently drops CheckTx
-  type), immutable decoding/signature work, live balance/rate checks and nonce
+- initial admission and repeat checks, immutable decoding and signature work,
+  live balance/rate checks and nonce
   bookkeeping;
 - lock queue time versus callback service time, candidate scans versus included
   transactions, cache hits/misses/evictions/retained bytes;
@@ -367,7 +220,7 @@ Use a new profile to split two independent subchanges:
 
 The receipt encoder is **not** the LMDB stored-value encoder. Preserve exact
 JSON bytes, key order/escaping, numeric wrappers, sets, byte forms, datetime
-forms, error text, events, writes and reward records. Keep CometBFT wire hashes,
+forms, error text, events, writes and reward records. Keep transaction wire hashes,
 the application's receipt hash and the block-specific input hash distinct.
 Retain nonce staging, protobuf events, traces and BDS envelopes. Do not remove
 fields, truncate results or change output metering to reduce serialization cost.
@@ -467,7 +320,7 @@ in the implementation changes, not make this proposed plan appear shipped.
 
 ## Source entrypoints and first work package
 
-- `xian-abci/src/abci/server.py`: CheckTx type/dispatch and response transport.
+- `xian-abci/src/abci/malachite_server.py`: CheckTx type/dispatch and response transport.
 - `xian-abci/src/xian/xian_abci.py`: state lock and callback timings.
 - `xian-abci/src/xian/methods/{check_tx,prepare_proposal,process_proposal,finalize_block,commit}.py`:
   phase rules, budgets, assembly and commit lifecycle.
@@ -476,12 +329,5 @@ in the implementation changes, not make this proposed plan appear shipped.
 - `xian-contracting/packages/xian-vm-core/src/transaction_admission{,_python}.rs`,
   `transaction_inputs.rs`, `block_executor{,_python}.rs`: native authority,
   immutable-input reuse and outcome conversion.
-- `xian-stack/scripts/localnet-{tps-bench,workload,perf-summary}.py`,
-  `scripts/localnet_benchmark_checks.py`, and
-  `.github/workflows/localnet-performance.yml`: maintained measurements and CI.
-
-The first implementation package is step 0 followed by step 1: make the
-measurement reusable, split the missing timings, and prove that a full block
-does not decode its unused candidate tail. Then implement and measure the
-bounded admission cache as its own change. Choose the subsequent live-state
-and receipt work from the resulting profile.
+- `xian-stack/scripts/localnet_malachite_e2e.py`, `scripts/localnet-workload.py`
+  and `.github/workflows/localnet-performance.yml` for current measurements.

@@ -169,35 +169,8 @@ The native path is now materially more self-contained than the earlier slices:
 - the remaining live on-chain factory flow, `token_factory`, now submits child
   source, so VM contract creation is no longer limited to direct client
   submissions
-- `xian-stack` now exposes a first-class `make localnet-parallel-e2e` path that
-  boots a 5-node integrated localnet with `xian_vm_v1`
-- the current VM soak baseline is no longer theoretical:
-  `make localnet-parallel-e2e` now completes the full 16-phase run successfully,
-  including shielded-note-token and parallel prefix-scan workloads
-- `xian-abci` now also ships an explicit legacy-network replay audit tool:
-  `xian-legacy-replay-audit`
-  - it seeds local replay state from the legacy chain `GENESIS`
-    pseudo-transaction exposed through BDS GraphQL
-  - it reads ordered transactions and finalized tx results from CometBFT RPC
-    block data instead of relying on the legacy BDS ordering model
-  - it distinguishes strict historical parity from logic parity, so
-    metering/reward drift is visible without hiding whether current Python or
-    `xian_vm_v1` can still execute the same contract call path
-  - it also supports a `--logic-only` mode for “can the new VM still process
-    this old successful transaction path?” audits where exact legacy fee
-    economics are not the target
-  - it also supports a `--native-only` mode so large historical audits can
-    focus directly on VM readiness without paying the extra Python control-path
-    cost on every transaction
-  - it writes a structured replay report plus a normalized transaction log for
-    later widening from small audit windows to larger historical ranges
 - VM runtime observability is now first-class instead of log-only:
   - `xian-abci` exports runtime mode through Prometheus metrics
-  - `xian-stack/scripts/localnet_node_report.py` collects those signals from a
-    running localnet and summarizes fixed VM node capability as JSON
-  - localnet now exposes the Xian app metrics exporter separately from the
-    CometBFT metrics port, so runtime validation reads the actual VM metrics
-  - `make localnet-parallel-e2e` now writes `node_report.json`
   - the main monitoring stack now ships VM-specific alert rules and a dedicated
     Grafana dashboard (`Xian VM Runtime`) in addition to summary panels on the
     existing overview/profile dashboards
