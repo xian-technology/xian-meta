@@ -223,14 +223,36 @@ of the fresh archive and the earlier archive recovered from interruptions
 during finalization and after durable commit. Both reached their respective
 height-43 checkpoints and matched Python on all 320 stored rows per archive.
 
+### Native genesis on 20 December 2026
+
+The [native replay application](https://github.com/xian-technology/xian-abci/tree/a53b9c0b/native-app)
+at `a53b9c0b` with `xian-contracting` at `98c897ab` can start from an empty
+store. Malachite sends InitChain and Rust verifies the staged state before
+committing it together with the height-zero marker. Python remains the
+reference for differential tests and the application on live validators.
+
+Thirteen fresh configurations matched Python across 78 application frames,
+14,434 stored rows checked twice and 26 rebuilt roots. The largest added
+12,000 synthetic balances. The local builder at `e6555c0d` supplies the
+declared validator powers and reward recipients to the standard contract.
+A redirected recipient changed one state row and the root. The first paid
+block matched Python including its validator reward destinations.
+
+Five local validators produced a fresh certified history. Rust restored
+that archive and the previous one from genesis. An interrupted InitChain
+request left zero rows. A lost acknowledgement left all 214 genesis rows
+and retry succeeded. Both restores reached their respective height-43
+checkpoints and matched Python on all 320 rows. A separate run used only
+the Rust application and Malachite for initialization, replay and restart.
+The 62-block and 72-block comparison suites passed from fresh stores.
+
 ### Remaining acceptance checks
 
-Next, initialize a fresh native store from the same genesis as Python,
-without the Python seed step. Compare InitChain replies, validators,
-all stored rows, the application hash and first committed block. Exercise
-restart and repeated initialization before using native genesis for replay.
-Remaining work includes live proposal construction and admission, optional
-runtime features, queries, simulation and live recovery.
+Next, qualify native transaction admission and proposal construction.
+Compare CheckTx, RecheckBatch and PrepareProposal against Python on the
+same queued transactions, including nonce gaps, account changes, fee
+limits, ordering and byte limits across commits. Remaining work includes
+optional runtime features, queries, simulation and live recovery.
 
 The final qualification must start a fresh validator and recover a stopped
 one on a host without a Python interpreter or Python application process.
