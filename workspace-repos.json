@@ -141,7 +141,7 @@
       "clone_by_default": true
     },
     {
-      "name": "xian-contracting-hub-web",
+      "name": "xian-hub-web",
       "category": "standards-and-examples",
       "tier": "light",
       "clone_by_default": true
