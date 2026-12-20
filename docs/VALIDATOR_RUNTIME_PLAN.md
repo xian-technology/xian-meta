@@ -4,9 +4,9 @@ Keep Python a first-class language for writing contracts, testing, simulation,
 deployment, the SDK and operator tools. Move responsibility for deciding and
 persisting a block into Rust in independently verifiable steps. The long-term
 goal is a validator that can follow the chain, propose, execute, commit and
-recover without a Python interpreter. The supported deployment still requires
-the Python application. A private five-validator rehearsal has exercised
-consensus and recovery with Rust application processes.
+recover without a Python interpreter. Five Linux guests have exercised this
+path with both genesis profiles. The current signed deployment still uses
+the integrated image and its Python application.
 
 This plan links the [single engine](XIAN_SINGLE_ENGINE_PLAN.md) and
 [throughput](TRANSACTION_THROUGHPUT_OPTIMIZATION_PLAN.md) work. It does not
@@ -462,11 +462,44 @@ histories, re-exported byte for byte in isolated containers. These checks
 cover single-host recovery. They do not qualify signer replacement or a
 production deployment.
 
+### Native operator integration and deployment qualification on 20 December 2026
+
+The [CLI](https://github.com/xian-technology/xian-cli/tree/7f33ade)
+prepares a fresh native home on request. The
+[stack](https://github.com/xian-technology/xian-stack/tree/efc7c14)
+records the selected sources, Cargo locks and pinned build inputs in a
+separate manifest. The [deployment role](https://github.com/xian-technology/xian-deploy/tree/73d142b/roles/xian_malachite)
+checks release approval and identity before initialization. Deployment
+also checks the application genesis, replay seed, private store and runtime.
+Keep the integrated default for existing homes. The two Rust executables
+matched the previous snapshot rehearsal byte for byte.
+
+On both profiles, `make validator-operator` checked fresh validator and
+archive homes. Ansible-rendered Compose ran the image's configuration and
+initialization commands. A local registry fixture exercised Cosign with a
+test key. The release controller verified three of five test approvals for
+the same image digest and recipe.
+
+Five Linux ARM64 guests on one physical host ran the packaged executables
+without Python. Each had a separate kernel, home disk and network interface.
+The virtual switch added 10–22 ms per sender. All five voted, proposed
+and agreed on finalized receipts and balances across reboots and a forced
+outage. Each profile included 32 ordinary transfers, four while a guest
+was offline. MatRiCT also exercised wallet recovery, withdrawal and spent
+note rejection. These were functional trials with sequential payments.
+
+In separate five-validator container drills a fresh replica restored a
+certified snapshot and rejoined with the original external signing authority.
+Both profiles resumed proposing after restarting that authority. Stale
+consensus state was rejected. The launcher now gives consensus time to
+print the reason if the application disconnects first.
+
 ### Remaining acceptance checks
 
-Keep the current signed deployment in place. Qualify the package on
-independent Linux hosts without Python, including installation, signing
-continuity, fresh startup, restart, voting, proposing and catch-up under
-sustained traffic with realistic network delays. Keep indexing, dashboards
-and wallet proofs external. Align the operator home layout, release manifest
-and signed image checks before switching the deployment workflow.
+Keep the signed deployment unchanged until the native release has passed
+the production registry, workflow identity and independent approval process.
+Rehearse the full playbooks on separate physical hosts, including clock
+synchronization, persistent signing authority, rolling restart, failure
+recovery and sustained load over real network links. The current Ansible
+path uses Python on the controller and managed hosts. Keep indexing,
+dashboards and wallet proofs external.
