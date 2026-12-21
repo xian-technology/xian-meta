@@ -1,5 +1,6 @@
 import importlib.util
 import io
+import re
 import sys
 import tempfile
 import unittest
@@ -61,11 +62,83 @@ class ConsensusConstantParityTests(unittest.TestCase):
         self.assertEqual(parity.value("10 ** 61 - 1"), 10**61 - 1)
         self.assertEqual(parity.value("2 ** 512"), 2**512)
         self.assertEqual(parity.value("rev-3"), "rev-3")
+        self.assertEqual(parity.value("_accounts.records:"), "_accounts.records:")
+        self.assertEqual(parity.value("currency.balances"), "currency.balances")
 
     def test_unsupported_expressions_are_not_evaluated(self):
-        for text in ("__import__('os')", "MAX + 1", "2 ** 100000"):
+        for text in ("__import__('os')", "MAX + 1", "2 ** 100000", '2 ** b"a"', 'b"a" + 1'):
             with self.assertRaises(ValueError, msg=text):
                 parity.value(text)
+
+    def test_byte_and_text_literals_compare_by_their_bytes(self):
+        tag = parity.value('b"XIAN-AUTH\\0\\x01"')
+        self.assertEqual(tag, b"XIAN-AUTH\0\x01")
+        self.assertEqual(parity.value('"XIAN-AUTH\\0\\x01"'), tag)
+        self.assertEqual(parity.value('b"XIAN-AUTH\\0" + b"\\x01"'), tag)
+        self.assertNotEqual(parity.value('b"XIAN-AUTH\\0\\x02"'), tag)
+        self.assertEqual(parity.value('"ab12"'), b"ab12")
+
+    def test_names_resolve_to_definitions_in_the_same_file(self):
+        groups = {
+            "verify cost": (
+                ("crypto.rs", r"charge\((BASE \+ [\d_]+) \+ 8 \* len\)"),
+                ("docs.md", r"^\| `verify` \| ([\d,]+) \|$"),
+            ),
+            "tag": (
+                ("hybrid.py", r"^FRAME_TAG = (.+)$"),
+                ("crypto.rs", r"^const TAG: &\[u8\] = (.+);$"),
+            ),
+        }
+        files = {
+            "crypto.rs": (
+                "pub(crate) const BASE: u64 = 95_000;\n"
+                'const TAG: &[u8] = b"AUTH\\0\\x01";\n'
+                "charge(BASE + 550_000 + 8 * len)\n"
+            ),
+            "docs.md": "| `verify` | 645,000 |\n",
+            "hybrid.py": 'DOMAIN = b"AUTH\\0"\nFRAME_TAG = DOMAIN + b"\\x01"\n',
+        }
+        with tempfile.TemporaryDirectory() as directory:
+            root = workspace(Path(directory), files)
+            self.assertEqual(parity.check(root, groups), [])
+            (root / "docs.md").write_text("| `verify` | 650,000 |\n")
+            errors = parity.check(root, groups)
+        self.assertEqual(len(errors), 1)
+        self.assertIn("crypto.rs=645000", errors[0])
+
+    def test_javascript_constants_resolve_too(self):
+        groups = {"record": (("bytes.ts", r"^export const PAY_BYTES = (.+);$"), ("a.py", r"^PAY = (.+)$"))}
+        files = {
+            "bytes.ts": "export const BODY = 5 + 48;\nexport const PAY_BYTES = BODY + 2 * (1952 + 3309);\n",
+            "a.py": "PAY = 10_575\n",
+        }
+        with tempfile.TemporaryDirectory() as directory:
+            self.assertEqual(parity.check(workspace(Path(directory), files), groups), [])
+
+    def test_names_resolve_through_a_bounded_chain(self):
+        groups = {"cost": (("a.rs", r"charge\((.+)\)"), ("b.md", r"cost (\d+)"))}
+
+        def chain(length):
+            lines = [f"const N{i}: u64 = N{i + 1};" for i in range(length - 1)]
+            return "\n".join([*lines, f"const N{length - 1}: u64 = 7;", "charge(N0)", ""])
+
+        for length, errors in ((parity.MAX_NAME_DEPTH, 0), (parity.MAX_NAME_DEPTH + 1, 1)):
+            with tempfile.TemporaryDirectory() as directory:
+                root = workspace(Path(directory), {"a.rs": chain(length), "b.md": "cost 7\n"})
+                self.assertEqual(len(parity.check(root, groups)), errors, length)
+
+    def test_an_unknown_or_ambiguous_name_is_an_error(self):
+        groups = {"cost": (("a.rs", r"charge\((.+)\)"), ("b.md", r"cost (\d+)"))}
+        for text in (
+            "charge(MISSING + 1)\n",
+            "const X: u64 = 1;\nconst X: u64 = 2;\ncharge(X)\n",
+            "const X: u64 = Y;\nconst Y: u64 = X;\ncharge(X)\n",
+        ):
+            with tempfile.TemporaryDirectory() as directory:
+                root = workspace(Path(directory), {"a.rs": text, "b.md": "cost 1\n"})
+                errors = parity.check(root, groups)
+            self.assertEqual(len(errors), 1, text)
+            self.assertIn("a.rs", errors[0])
 
     def test_a_drifted_site_names_every_value(self):
         errors = self.check(MATCHING | {"node.rs": "const MAX_POWER: u64 = i64::MAX as u64 / 4;\n"})
@@ -95,6 +168,12 @@ class ConsensusConstantParityTests(unittest.TestCase):
         sites = sum(len(sites) for sites in parity.GROUPS.values())
         self.assertEqual(output.getvalue().count(" is missing"), sites)
         self.assertNotIn("agree", output.getvalue())
+
+    def test_ci_checks_out_every_repo_the_real_definitions_read(self):
+        workflow = (Path(__file__).absolute().parents[1] / ".github/workflows/validate.yml").read_text()
+        checked_out = set(re.findall(r"^          path: (\S+)$", workflow, re.MULTILINE))
+        repos = {path.split("/")[0] for sites in parity.GROUPS.values() for path, _ in sites}
+        self.assertEqual(repos - checked_out, set())
 
     def test_the_real_definitions_cover_every_language(self):
         suffixes = {

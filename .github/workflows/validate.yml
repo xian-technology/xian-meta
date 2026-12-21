@@ -108,6 +108,27 @@ jobs:
           ref: main
           path: xian-stack
 
+      - name: Checkout xian-ai-guides
+        uses: actions/checkout@v7
+        with:
+          repository: ${{ github.repository_owner }}/xian-ai-guides
+          ref: main
+          path: xian-ai-guides
+
+      - name: Checkout xian-ai-skills
+        uses: actions/checkout@v7
+        with:
+          repository: ${{ github.repository_owner }}/xian-ai-skills
+          ref: main
+          path: xian-ai-skills
+
+      - name: Checkout xian-wallet-cli
+        uses: actions/checkout@v7
+        with:
+          repository: ${{ github.repository_owner }}/xian-wallet-cli
+          ref: main
+          path: xian-wallet-cli
+
       - name: Set up Python 3.14
         uses: actions/setup-python@v6
         with:

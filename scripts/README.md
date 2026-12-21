@@ -21,8 +21,12 @@ Files:
 - `check_consensus_constant_parity.py`: checks that each consensus rule
   repeated across repos and languages (voting power and member caps, fee
   ceilings and defaults, chi minimums, the nonce bound, the execution policy
-  identifiers) has one value in the contracts, Python and Rust node code,
-  the VM and the reference docs; move a definition and update its entry here
+  identifiers, the hybrid account wire tags and sizes, account proof and
+  signature costs, MatRiCT genesis pins, the simulation payload limit) has
+  one value in the contracts, Python and Rust node code, the VM, the SDKs
+  and the reference docs. Integer expressions, byte and text literals and
+  constant names defined in the same file are evaluated; move a definition
+  and update its entry here. CI checks out every repo a definition reads
 - `report_workspace_shas.py`: reports resolved sibling Git refs and SHAs for
   local debugging and CI job summaries
 - `graphify_workspace.py`: checks working-file and graph freshness, and

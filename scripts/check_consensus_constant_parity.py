@@ -21,6 +21,16 @@ VM_CORE = "xian-contracting/packages/xian-vm-core/src"
 CHI_COSTS = "xian-docs-web/reference/chi-costs.md"
 CHI_CONCEPT = "xian-docs-web/concepts/chi.md"
 UPGRADING = "xian-docs-web/node/upgrading.md"
+CRYPTO_RESOURCES = f"{VM_CORE}/crypto_resources.rs"
+COMPACT_ACCOUNT = "xian-contracting/packages/xian-fastpath-core/src/compact_account.rs"
+HYBRID = "xian-contracting/packages/xian-accounts/src/xian_accounts/hybrid.py"
+NATIVE_AUTHORITY = f"{ABCI}/native-app/src/admission/authority.rs"
+JS_TRANSACTION = "xian-js/packages/client/src/transaction.ts"
+ACCOUNT_PROTOCOL = "xian-meta/docs/ACCOUNT_REGISTRY_PROTOCOL.md"
+CRYPTO_DOCS = "xian-docs-web/smart-contracts/stdlib/crypto.md"
+MATRICT_PY = f"{ABCI}/src/xian/matrict.py"
+MATRICT_POOL_RS = f"{ABCI}/native-app/src/genesis/policy/pool.rs"
+CONTRACT_RULES = "xian-ai-skills/xian-contract-skill/references/contract-authoring-rules.md"
 
 
 def policy_row(field: str) -> tuple[str, str]:
@@ -76,6 +86,12 @@ GROUPS: dict[str, tuple[tuple[str, str], ...]] = {
         (EXECUTION_POLICY, r'^VM_EXECUTION_REVISION = "([^"]+)"$'),
         (f"{VM_CORE}/lib.rs", r'^pub const XIAN_VM_EXECUTION_REVISION: &str = "([^"]+)";$'),
         policy_row("execution_revision"),
+        (CHI_COSTS, r"^`(xvm-execution-\d+)` and gas schedule"),
+        ("xian-docs-web/tools/vm.md", r'info\.execution_revision !== "([^"]+)"'),
+        ("xian-ai-guides/README.md", r"execution revision `([^`]+)`"),
+        ("xian-ai-guides/contracting-guide.md", r"execution revision `([^`]+)`"),
+        (CONTRACT_RULES, r"limits target `(xvm-execution-\d+)`"),
+        ("xian-meta/docs/COMPILER_RUNTIME_LAUNCH_STATUS.md", r"execution revision is `([^`]+)`"),
     ),
     "gas schedule": (
         (EXECUTION_POLICY, r'^VM_GAS_SCHEDULE = "([^"]+)"$'),
@@ -99,6 +115,10 @@ GROUPS: dict[str, tuple[tuple[str, str], ...]] = {
             r'^pub const XIAN_VM_V2_ADMISSION_REVISION: &str = "([^"]+)";$',
         ),
         policy_row("compiler_admission_revision"),
+        ("xian-docs-web/tools/vm.md", r'info\.compiler_admission_revision !== "([^"]+)"'),
+        ("xian-ai-guides/contracting-guide.md", r"contract admission `([^`]+)`"),
+        (CONTRACT_RULES, r"^`(xian-admission-\d+)`\. Verify them"),
+        ("xian-meta/docs/COMPILER_RUNTIME_LAUNCH_STATUS.md", r"compiler admission revision `([^`]+)`"),
     ),
     "transaction admission revision": (
         (EXECUTION_POLICY, r'^TX_ADMISSION_REVISION = "([^"]+)"$'),
@@ -113,10 +133,93 @@ GROUPS: dict[str, tuple[tuple[str, str], ...]] = {
         (NATIVE_POLICY, r'^\s+"account_authorization_revision": "([^"]+)"$'),
         policy_row("account_authorization_revision"),
     ),
+    # The node-owned account registry the VM's crypto.verify_account reads.
+    "account policy key": (
+        (f"{VM_CORE}/account_policy.rs", r"^pub const POLICY_KEY: &str = (.+);$"),
+        (f"{ABCI}/src/xian/account_registry.py", r"^POLICY_KEY = (.+)$"),
+    ),
+    "account record key prefix": (
+        (f"{VM_CORE}/account_policy.rs", r'^    format!\("(_accounts\.records:)\{owner\}"\)$'),
+        (f"{ABCI}/src/xian/account_registry.py", r'^RECORD_PREFIX = "([^"]+)"$'),
+        (f"{ABCI}/native-app/src/genesis/policy.rs", r'^\s+\.strip_prefix\("(_accounts\.[a-z]+:)"\)$'),
+    ),
+    # Hybrid account wire (ACCOUNT_REGISTRY_PROTOCOL.md): signers, both admissions and the VM.
+    "account authorization frame tag": (
+        (CRYPTO_RESOURCES, r"^const ACCOUNT_TAG: &\[u8\] = (.+);$"),
+        (COMPACT_ACCOUNT, r"^const FRAME_TAG: &\[u8\] = (.+);$"),
+        (NATIVE_AUTHORITY, r"^const FRAME: &\[u8\] = (.+);$"),
+        (HYBRID, r"^FRAME_TAG = (.+)$"),
+        (JS_TRANSACTION, r"^const AUTH_TAG = utf8ToBytes\((.+)\);$"),
+    ),
+    "account authorization frame bytes": (
+        (COMPACT_ACCOUNT, r"^pub const FRAME_BYTES: usize = (.+);$"),
+        (NATIVE_AUTHORITY, r"^type Frame = \[u8; (\d+)\];$"),
+        (JS_TRANSACTION, r"^export const COMPACT_AUTH_BYTES = (.+);$"),
+        (ACCOUNT_PROTOCOL, r"^  58 49 41 4e 01 \|\| hybrid_frame\[(\d+)\] \|\| payload$"),
+    ),
+    "native pay record tag": (
+        (COMPACT_ACCOUNT, r"^pub const PAY_MAGIC: &\[u8\] = (.+);$"),
+        (HYBRID, r"^PAY_MAGIC = (.+)$"),
+        (JS_TRANSACTION, r"^const PAY_MAGIC = utf8ToBytes\((.+)\);$"),
+    ),
+    "native pay record bytes": (
+        (COMPACT_ACCOUNT, r"^pub const PAY_BYTES: usize = (.+);$"),
+        (HYBRID, r"^PAY_BYTES = (.+)$"),
+        ("xian-js/packages/client/src/matrict/bytes.ts", r"^export const PAY_BYTES = (.+);$"),
+        (ACCOUNT_PROTOCOL, r"XMP1_pay_record\[(\d+)\]"),
+        ("xian-contracting/packages/xian-matrict/PROTOCOL.md", r"carries the ([\d,]+)-byte binary record"),
+    ),
+    "contract account proof domain": (
+        (CRYPTO_RESOURCES, r"^    let domain = (.+);$"),
+        ("xian-py/src/xian_py/permits.py", r'^    return (b"[^"]+") \+ hex_bytes\(owner, 32\)'),
+    ),
+    "contract account proof message limit": (
+        (CRYPTO_RESOURCES, r'limit\(msg\.len\(\), (.+), "account message"\)'),
+        (CRYPTO_DOCS, r"UTF-8 message up to ([\d,]+) bytes"),
+        (ACCOUNT_PROTOCOL, r"UTF-8 message \(at most ([\d,]+) bytes\)"),
+    ),
+    "crypto.verify_account fixed cost": (
+        (CRYPTO_RESOURCES, r"charge_execution_cost\((VERIFY_FIXED_WORK \+ [\d_]+) \+ \d+ \* msg\.len"),
+        (CHI_COSTS, r"^\| `crypto\.verify_account` \| ([\d,]+) \|"),
+    ),
+    "crypto.verify_account byte cost": (
+        (CRYPTO_RESOURCES, r"charge_execution_cost\(VERIFY_FIXED_WORK \+ [\d_]+ \+ (\d+) \* msg\.len"),
+        (CHI_COSTS, r"^\| `crypto\.verify_account` \| [\d,]+ \| (\d+) per message UTF-8 byte \|$"),
+    ),
+    "crypto.verify fixed cost": (
+        (CRYPTO_RESOURCES, r"^const VERIFY_FIXED_WORK: u64 = (.+);$"),
+        (CHI_COSTS, r"^\| `crypto\.verify` \| ([\d,]+) \|"),
+    ),
+    "crypto.verify_ml_dsa_65 fixed cost": (
+        (CRYPTO_RESOURCES, r"^\s+([\d_]+) \+ 4 \* message\.len\(\) as u64 \+ 2 \* \(key\.len"),
+        (CHI_COSTS, r"^\| `crypto\.verify_ml_dsa_65` \| ([\d,]+) \|"),
+    ),
+    # MatRiCT pool genesis pins: the Python and Rust applications and the clients.
+    "MatRiCT pool suite": (
+        (MATRICT_PY, r'^SUITE = "([^"]+)"$'),
+        (f"{ABCI}/native-app/src/matrict.rs", r'^pub\(crate\) const SUITE: &str = "([^"]+)";$'),
+        ("xian-js/packages/client/src/matrict/rpc.ts", r'p\.suite !== "([^"]+)"'),
+        ("xian-wallet-cli/src/xian_wallet_cli/matrict_history.py", r'^SUITE = "([^"]+)"$'),
+    ),
+    "MatRiCT pool source hash": (
+        (MATRICT_PY, r"^SOURCE_HASH = (.+)$"),
+        (MATRICT_POOL_RS, r"^const SOURCE_HASH: &str = (.+);$"),
+    ),
+    "MatRiCT currency source hash": (
+        (MATRICT_PY, r"^CURRENCY_HASH = (.+)$"),
+        (MATRICT_POOL_RS, r"^const CURRENCY_HASH: &str = (.+);$"),
+    ),
+    # Node query limits the Python and Rust applications both serve.
+    "simulation payload limit": (
+        (f"{ABCI}/src/xian/simulator.py", r"^MAX_SIMULATION_PAYLOAD_BYTES = (.+)$"),
+        (f"{ABCI}/native-app/src/query/simulation/input/decode.rs", r"^const MAX_BYTES: usize = (.+);$"),
+        (f"{ABCI}/native-app/README.md", r"The decoded limit is ([\d,]+) bytes"),
+    ),
 }
 
-# Revision identifiers such as xvm-execution-21 are compared as text.
-REVISION = re.compile(r"[a-z][a-z0-9_]*(?:-[a-z0-9]+)+")
+# Revision identifiers such as xvm-execution-21 and storage keys such as
+# _accounts.records: are compared as text.
+REVISION = re.compile(r"[a-z][a-z0-9_]*(?:-[a-z0-9]+)+|_?[a-z][a-z0-9_]*\.[a-z0-9_]+:?")
 # Rust spellings of the same integers; Rust `/` on integers truncates.
 RUST_TERMS = ((re.compile(r"i64::MAX(?: as u64)?"), f"({2**63 - 1})"),)
 OPERATORS = {
@@ -127,21 +230,44 @@ OPERATORS = {
     ast.Pow: operator.pow,
 }
 MAX_EXPONENT = 512
+Value = int | bytes | str
 
 
-def _evaluate(node: ast.AST) -> int:
-    if isinstance(node, ast.Constant) and type(node.value) is int:
-        return node.value
-    if isinstance(node, ast.BinOp) and type(node.op) in OPERATORS:
-        left, right = _evaluate(node.left), _evaluate(node.right)
-        if isinstance(node.op, ast.Pow) and right > MAX_EXPONENT:
-            raise ValueError("exponent too large")
+# A name in a site's expression refers to its one Rust, Python or JS constant definition in that file.
+DEFINITIONS = (
+    r"^\s*(?:pub(?:\([a-z]+\))? )?const {name}: [^=]+ = (.+);$",
+    r"^{name} = (.+)$",
+    r"^(?:export )?const {name} = (.+);$",
+)
+MAX_NAME_DEPTH = 4
+
+
+def _no_names(name: str) -> Value:
+    raise ValueError(f"unknown name {name}")
+
+
+def _operate(node: ast.BinOp, left: Value, right: Value) -> Value:
+    if isinstance(node.op, ast.Pow) and type(right) is int and right > MAX_EXPONENT:
+        raise ValueError("exponent too large")
+    try:
         return OPERATORS[type(node.op)](left, right)
+    except TypeError as error:
+        raise ValueError(f"unsupported operands in {ast.dump(node)}") from error
+
+
+def _evaluate(node: ast.AST, names) -> Value:
+    if isinstance(node, ast.Constant) and type(node.value) in (int, bytes, str):
+        # Byte and text literals compare by their bytes: Rust b"..", Python and JS "..".
+        return node.value.encode() if type(node.value) is str else node.value
+    if isinstance(node, ast.Name):
+        return names(node.id)
+    if isinstance(node, ast.BinOp) and type(node.op) in OPERATORS:
+        return _operate(node, _evaluate(node.left, names), _evaluate(node.right, names))
     raise ValueError(f"unsupported expression {ast.dump(node)}")
 
 
-def value(text: str) -> int | str:
-    """The integer an expression spells in Python or Rust, else the text itself."""
+def value(text: str, names=_no_names) -> Value:
+    """The integer or bytes an expression spells in Python, Rust or JS, else a revision's text."""
     text = text.strip()
     if REVISION.fullmatch(text):
         return text
@@ -153,20 +279,37 @@ def value(text: str) -> int | str:
         tree = ast.parse(text, mode="eval")
     except SyntaxError as error:
         raise ValueError(f"unsupported value {text!r}") from error
-    return _evaluate(tree.body)
+    return _evaluate(tree.body, names)
 
 
-def read_site(workspace: Path, path: str, pattern: str) -> tuple[int | str | None, str | None]:
+def _definitions(text: str, depth: int = 0):
+    def resolve(name: str) -> Value:
+        if depth >= MAX_NAME_DEPTH:
+            raise ValueError(f"names nest deeper than {MAX_NAME_DEPTH} at {name}")
+        found = [
+            match
+            for pattern in DEFINITIONS
+            for match in re.findall(pattern.format(name=re.escape(name)), text, re.MULTILINE)
+        ]
+        if len(found) != 1:
+            raise ValueError(f"name {name} has {len(found)} definitions")
+        return value(found[0], _definitions(text, depth + 1))
+
+    return resolve
+
+
+def read_site(workspace: Path, path: str, pattern: str) -> tuple[Value | None, str | None]:
     file = workspace / path
     if not file.is_file():
         return None, f"{path} is missing"
-    matches = re.findall(pattern, file.read_text(encoding="utf-8"), re.MULTILINE)
+    text = file.read_text(encoding="utf-8")
+    matches = re.findall(pattern, text, re.MULTILINE)
     if len(matches) != 1:
         if not matches:
             return None, f"{path} no longer matches {pattern!r}"
         return None, f"{path} matches {len(matches)} times {pattern!r}"
     try:
-        return value(matches[0]), None
+        return value(matches[0], _definitions(text)), None
     except ValueError as error:
         return None, f"{path}: {error}"
 
