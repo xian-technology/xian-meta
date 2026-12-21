@@ -1,7 +1,7 @@
 # Xian x402 Exact Payment Profile
 
 The experimental `xian:<chain_id>` network profile supports x402 v2 exact
-payments in `currency` or any XSC-006 fungible token with exact transfers. It uses a registered payer's active account
+payments in `currency` or any XSC-002 fungible token with exact transfers. It uses a registered payer's active account
 proof. The reference implementation lives in `xian_py.x402` and
 `examples/x402_exact`, with localnet coverage in `xian-stack`.
 
@@ -89,7 +89,7 @@ facilitator gets the account record from its trusted node for preflight
 verification. The payer never supplies verification keys.
 
 The facilitator checks `supports_token(token_contract)` on the configured
-settlement contract. Settlement repeats this check for the XSC-006 `permit`
+settlement contract. Settlement repeats this check for the XSC-002 `permit`
 signature, including `context`, and XSC-001 `transfer_from` and `balance_of`.
 These checks establish interface compatibility. Sellers must still choose
 which token implementations to trust.
