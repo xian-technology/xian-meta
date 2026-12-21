@@ -68,6 +68,10 @@ accepted and the launch gates below are closed.
   Revision 21 applies the governed `__chi_minimums` record to metered
   transactions before the unused-budget charge. Fresh genesis requires
   at least 250 chi and one chi per started 16 signed wire bytes.
+  Revision 22 verifies registered account proofs (`crypto.verify_account`).
+  The app hash is now `xian-state-root-v4`: a binary trie over SHA-256 key
+  paths whose depth stays near log2(keys); the v3 treap's depth could be
+  ground by an attacker. A v4 node refuses state committed under v3.
   The transaction admission revision is `xian-fastpath-admission-6`.
   Earlier V2 state requires its matching pinned runtime.
 - Deployment is source-backed: clients submit cleartext source, and validators
