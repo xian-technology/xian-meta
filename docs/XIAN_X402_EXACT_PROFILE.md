@@ -1,14 +1,17 @@
 # Xian x402 Exact Payment Profile
 
 The experimental `xian:<chain_id>` network profile supports x402 v2 exact
-payments in native `currency`. It uses a registered payer's active account
+payments in `currency` or any XSC-006 fungible token with exact transfers. It uses a registered payer's active account
 proof. The reference implementation lives in `xian_py.x402` and
 `examples/x402_exact`, with localnet coverage in `xian-stack`.
 
 The buyer pins the chain, asset, settlement contract, resource and maximum
 price. Pin the payee as well when the recipient is known. Before signing,
-read the current account record and `currency.permit_nonces:<payer>` from a
-trusted node. An absent nonce starts at zero.
+read the current account record and `<asset>.permit_nonces:<payer>` from a
+trusted node. An absent nonce starts at zero. Use the deployed contract
+name as `asset`. Token symbols and mutable metadata cannot identify an asset.
+The price is denominated in that token. The facilitator pays transaction
+fees in XIAN.
 
 ## Payment Requirement
 
@@ -85,22 +88,31 @@ for exactly the offered amount, naming the settlement contract as spender.
 facilitator gets the account record from its trusted node for preflight
 verification. The payer never supplies verification keys.
 
-The settlement contract checks the network, version, scheme, asset, amount,
-deadline, contract identity and unused payment ID. It reconstructs the
-context and calls `currency.permit` with the proof encoded in lowercase hex.
+The facilitator checks `supports_token(token_contract)` on the configured
+settlement contract. Settlement repeats this check for the XSC-006 `permit`
+signature, including `context`, and XSC-001 `transfer_from` and `balance_of`.
+These checks establish interface compatibility. Sellers must still choose
+which token implementations to trust.
+
+The settlement contract checks the network, version, scheme, amount,
+deadline and contract identity. It reserves `payments[token_contract, payment_id]`
+before calling the selected token. It reconstructs the context and calls
+the token's `permit` with the proof encoded in lowercase hex.
 Only the named spender can submit this contextual permit. The VM checks
 both active signatures against the current registry epoch.
 
 In the same transaction the contract spends the allowance with
-`transfer_from`, records the payment ID and emits `X402PaymentSettled`. A failed
-transfer rolls back the allowance and nonce. The seller should wait for
+`transfer_from` and checks the payer and recipient balance changes against the
+signed amount before emitting `X402PaymentSettled`. A failed or inexact
+transfer rolls back the payment record, allowance and nonce. The seller should wait for
 confirmed settlement before delivering the resource and use the same
-payment ID for retries. Concurrent purchases from one account must coordinate
-permit nonces. Rotation invalidates unsubmitted proofs.
+signed payload for retries. Scope receipt lookups to the asset and payment
+ID. Concurrent purchases from the same account on the same token must
+coordinate permit nonces. Rotation invalidates unsubmitted proofs.
 
 ## Compatibility
 
-This payload replaces the two-signature format. Upgrade the buyer,
-facilitator, settlement contract and native currency together on a network
-with account verification enabled. A signature check alone cannot establish
-that funds moved or that a permit nonce is still available.
+Use the current settlement deployment and SDK together. Each token keeps its
+own nonce sequence, and payment IDs are unique per token on each settlement
+contract. An offline proof check alone cannot establish that funds moved,
+that the token supports permits or that a permit nonce is still available.
