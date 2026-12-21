@@ -26,12 +26,16 @@ In scope:
 - versioned costs, resource limits and execution capabilities;
 - replacement compiler/runtime packages for a newly created chain;
 - deployment, simulation, tooling, genesis and replay that use that same choice;
+- protocols within a profile: versioned execution rules that activate at
+  governed heights through the chain's execution schedule
+  (`__execution_policy`), as Xian's own protocol upgrades do
+  ([launch status](COMPILER_RUNTIME_LAUNCH_STATUS.md));
 - clear compatibility and conformance requirements for profile authors.
 
 Out of scope:
 
 - switching an existing chain's profile or migrating existing contracts;
-- live activation heights, governance-controlled runtime upgrades or hot reload;
+- switching a chain's profile at an activation height, or hot reload;
 - different validators choosing different semantics for the same chain;
 - multiple languages/VMs executing together on one chain or cross-VM calls;
 - dynamically downloading arbitrary plugins from genesis or contract source;

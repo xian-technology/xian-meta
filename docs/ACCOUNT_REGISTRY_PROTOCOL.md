@@ -24,8 +24,8 @@ Use big-endian unsigned integers. The payload is the network's canonical UTF-8
 JSON representation of its seven transaction payload fields, including the
 existing V2 numeric encoding. Lengths below count bytes. In this notation
 `00` is one NUL byte and `01` is one byte of value 1. The role is the ASCII
-string `transaction`, `authority`, `new_active`, `new_recovery` or
-`contract_proof`.
+string `transaction`, `authority`, `new_active`, `new_recovery`,
+`contract_proof` or `wallet_approval`.
 
 ```text
 authority for legacy enrollment:
@@ -117,3 +117,15 @@ spender, amount, deadline and optional application context. Only the named
 spender may redeem a contextual permit through the token. For x402 the
 context commits to the complete payment message, so a single active account
 proof authorizes the exact purchase.
+
+## Wallet approvals
+
+An off-chain wallet proposal approval (`xian-wallet-cli approve`) is signed by
+the active pair with the role `wallet_approval` over the 32 bytes of the
+proposal digest. No node or VM path verifies this role: the wallet that submits
+the proposal verifies the approval against the committed record and epoch
+before it broadcasts the separately signed transaction. The role is the only
+domain; an approval never verifies as a transaction and a transaction
+signature never verifies as an approval. Approvals signed before this role
+existed (role `transaction` over `XIAN-WALLET-APPROVAL\0v1` and the digest) are
+refused.

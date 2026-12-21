@@ -78,6 +78,19 @@ retention floor, and historical evidence near the unbonding boundary. Operate
 an independent archive for blocks and receipts below the advertised floor.
 File the results with the accepted release and genesis commitments.
 
+Rehearse a protocol upgrade from the exact release: genesis with the public
+schedule limits (`min_lead_blocks` 10,000, `cancel_cutoff_blocks` 1,000),
+governance seeded with the matching `upgrade_lead_floor_blocks`, and the
+localnet `upgrade` suite crossing a test-only protocol. Confirm that the
+release image reports `supported_protocols: [1]` and no test protocols. Confirm
+that a node without the scheduled protocol stops with exit code 86, that its
+supervisor restarts it into the same refusal, and that the protocol alerts
+fire. Rehearse the replay floor too. A replica replays from genesis with the
+release, and a restore from a certified snapshot at or above the floor
+continues under the scheduled protocol. Startup must refuse state below the
+release's floor with the restore instruction. The launch record lists the
+floor (`replay_floor`, `null` at launch).
+
 Rehearse the effective evidence window against the unbonding policy, including
 policy changes, restart, replay, and pruning. Preserve the history and
 checkpoints that let replicas and snapshots verify historical evidence.

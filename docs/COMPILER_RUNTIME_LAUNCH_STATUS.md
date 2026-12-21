@@ -71,14 +71,30 @@ accepted and the launch gates below are closed.
   Revision 22 verifies registered account proofs (`crypto.verify_account`).
   The app hash is now `xian-state-root-v4`: a binary trie over SHA-256 key
   paths whose depth stays near log2(keys); the v3 treap's depth could be
-  ground by an attacker. A v4 node refuses state committed under v3.
+  ground by an attacker. The state-root format is a component of protocol 1.
   Exported `*args: T` / `**kwargs: T` check and promote each extra argument
   as `T`. Contract proofs sign with the dedicated `contract_proof` role and
   bind the verifying contract (`ctx.this`).
   The VM reports one exact host API revision (`xvm-host-api-1`); the node
   refuses to start on any other.
   The transaction admission revision is `xian-fastpath-admission-6`.
-  Earlier V2 state requires its matching pinned runtime.
+- Genesis writes an execution schedule to `__execution_policy`. The schedule
+  names the protocol that runs from each height. Protocol 1 bundles the
+  revisions above with execution rules. A release implements a range of
+  protocols and replays every height from its replay floor. A later protocol
+  ships in a release and activates at a governed height
+  (`propose_protocol_upgrade`). It needs at least `min_lead_blocks` between
+  approval and activation, and a cancellation must land by
+  `cancel_cutoff_blocks` before activation. Public networks use 10,000 and
+  1,000 blocks; local networks use 20 and 5. A node whose release lacks the
+  next height's protocol stops after the height before it with exit code 86
+  and refuses to restart until the operator installs a supporting release.
+  It never runs a block under other rules. Release images contain no test
+  protocols. The localnet `upgrade` suite crosses a test-only protocol 2
+  that charges one more base chi.
+  State committed before the schedule existed has no protocol entry. That
+  includes earlier V2 revisions and `xian-state-root-v3`. Such state requires
+  its matching pinned runtime or a fresh genesis.
 - Deployment is source-backed: clients submit cleartext source, and validators
   compile and persist canonical IR on admission. Fresh V2 genesis commits
   compiler admission revision `xian-admission-10`, which refuses imports of

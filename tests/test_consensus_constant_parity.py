@@ -182,6 +182,35 @@ class ConsensusConstantParityTests(unittest.TestCase):
         self.assertTrue({".py", ".rs", ".md"} <= suffixes)
         self.assertTrue(all(len(sites) >= 2 for sites in parity.GROUPS.values()))
 
+    def test_the_protocol_table_constants_are_checked_against_vm_core(self):
+        protocols = "xian-contracting/packages/xian-vm-core/src/protocols.rs"
+        for name in (
+            "protocol stop exit code",
+            "public upgrade lead floor",
+            "public upgrade cancel cutoff",
+            "local upgrade lead floor",
+            "local upgrade cancel cutoff",
+            "release protocols",
+            "account authorization revision",
+        ):
+            with self.subTest(name):
+                paths = [path for path, _pattern in parity.GROUPS[name]]
+                self.assertTrue(
+                    protocols in paths or name.startswith("local"), paths
+                )
+                self.assertTrue(any(path.endswith(".md") for path in paths), paths)
+
+    def test_the_real_workspace_agrees_on_the_protocol_constants(self):
+        root = Path(__file__).absolute().parents[2]
+        if not (root / "xian-contracting").is_dir():
+            self.skipTest("the sibling repos are not checked out")
+        groups = {
+            name: sites
+            for name, sites in parity.GROUPS.items()
+            if "protocol" in name or "upgrade" in name or name.endswith("revision")
+        }
+        self.assertEqual(parity.check(root, groups), [])
+
 
 if __name__ == "__main__":
     unittest.main()

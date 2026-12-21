@@ -31,6 +31,13 @@ CRYPTO_DOCS = "xian-docs-web/smart-contracts/stdlib/crypto.md"
 MATRICT_PY = f"{ABCI}/src/xian/matrict.py"
 MATRICT_POOL_RS = f"{ABCI}/native-app/src/genesis/policy/pool.rs"
 CONTRACT_RULES = "xian-ai-skills/xian-contract-skill/references/contract-authoring-rules.md"
+PROTOCOLS = f"{VM_CORE}/protocols.rs"
+GOVERNANCE = "xian-configs/contracts/governance.s.py"
+MAINNET_BUNDLE = "xian-configs/contracts/contracts_mainnet.json"
+LOCAL_BUNDLE = "xian-configs/contracts/contracts_local.json"
+MAINNET_MANIFEST = "xian-configs/networks/mainnet/manifest.json"
+LOCAL_MANIFEST = "xian-configs/networks/local/manifest.json"
+STACK_ALERTS = "xian-stack/monitoring/prometheus/rules/shared-network.yml"
 
 
 def policy_row(field: str) -> tuple[str, str]:
@@ -83,7 +90,6 @@ GROUPS: dict[str, tuple[tuple[str, str], ...]] = {
         ("xian-docs-web/reference/glossary.md", r"must increase by 1 through ([\d,]+) in block order"),
     ),
     "execution revision": (
-        (EXECUTION_POLICY, r'^VM_EXECUTION_REVISION = "([^"]+)"$'),
         (f"{VM_CORE}/lib.rs", r'^pub const XIAN_VM_EXECUTION_REVISION: &str = "([^"]+)";$'),
         policy_row("execution_revision"),
         (CHI_COSTS, r"^`(xvm-execution-\d+)` and gas schedule"),
@@ -99,22 +105,18 @@ GROUPS: dict[str, tuple[tuple[str, str], ...]] = {
         (f"{VM_CORE}/lib.rs", r'^pub const XIAN_VM_HOST_API_REVISION: &str = "([^"]+)";$'),
     ),
     "gas schedule": (
-        (EXECUTION_POLICY, r'^VM_GAS_SCHEDULE = "([^"]+)"$'),
         (f"{VM_CORE}/lib.rs", r'^pub const XIAN_VM_SUPPORTED_GAS_SCHEDULES: &\[&str\] = &\["([^"]+)"\];$'),
         policy_row("gas_schedule"),
     ),
     "bytecode version": (
-        (EXECUTION_POLICY, r'^VM_BYTECODE_VERSION = "([^"]+)"$'),
         (f"{VM_CORE}/lib.rs", r'^pub const XIAN_VM_SUPPORTED_BYTECODE_VERSIONS: &\[&str\] = &\["([^"]+)"\];$'),
         policy_row("bytecode_version"),
     ),
     "set codec": (
-        (EXECUTION_POLICY, r'^SET_CODEC = "([^"]+)"$'),
         (f"{VM_CORE}/lib.rs", r'^pub const XIAN_VM_SET_CODEC: &str = "([^"]+)";$'),
         policy_row("set_codec"),
     ),
     "compiler admission revision": (
-        (EXECUTION_POLICY, r'^COMPILER_ADMISSION_REVISION = "([^"]+)"$'),
         (
             "xian-contracting/packages/xian-compiler-core/src/constants.rs",
             r'^pub const XIAN_VM_V2_ADMISSION_REVISION: &str = "([^"]+)";$',
@@ -126,7 +128,6 @@ GROUPS: dict[str, tuple[tuple[str, str], ...]] = {
         ("xian-meta/docs/COMPILER_RUNTIME_LAUNCH_STATUS.md", r"compiler admission revision `([^`]+)`"),
     ),
     "transaction admission revision": (
-        (EXECUTION_POLICY, r'^TX_ADMISSION_REVISION = "([^"]+)"$'),
         (
             "xian-contracting/packages/xian-fastpath-core/src/lib.rs",
             r'^pub const ADMISSION_REVISION: &str = "([^"]+)";$',
@@ -134,9 +135,62 @@ GROUPS: dict[str, tuple[tuple[str, str], ...]] = {
         policy_row("tx_admission_revision"),
     ),
     "account authorization revision": (
-        (EXECUTION_POLICY, r'^ACCOUNT_AUTHORIZATION_REVISION = "([^"]+)"$'),
-        (NATIVE_POLICY, r'^\s+"account_authorization_revision": "([^"]+)"$'),
+        (PROTOCOLS, r'^const ACCOUNT_AUTHORIZATION_REVISION: &str = "([^"]+)";$'),
         policy_row("account_authorization_revision"),
+        (ACCOUNT_PROTOCOL, r"^Under `(xian-account-authorization-\d+)`, "),
+    ),
+    "state root format": (
+        (f"{VM_CORE}/state_root.rs", r'^pub const STATE_ROOT_FORMAT: &str = "([^"]+)";$'),
+        policy_row("state_root"),
+    ),
+    # The protocol schedule (`__execution_policy`): vm-core's table and limits,
+    # the genesis builders, the governance seed, the network files, the node
+    # wrappers and alerts, and the operator docs.
+    "protocol stop exit code": (
+        (PROTOCOLS, r"^pub const PROTOCOL_STOP_EXIT_CODE: i32 = (.+);$"),
+        (f"{ABCI}/malachite-node/src/protocol.rs", r"^pub const PROTOCOL_STOP_EXIT_CODE: i32 = (.+);$"),
+        ("xian-stack/docker/malachite/run-node.sh", r"^\s+if \(\( status == (\d+) \)\); then$"),
+        ("xian-stack/scripts/localnet_protocol_upgrade.py", r"^PROTOCOL_STOP_EXIT_CODE = (.+)$"),
+        (STACK_ALERTS, r'\(exit code (\d+), log line "protocol stop:"\)'),
+        (UPGRADING, r"exits with status `(\d+)`"),
+    ),
+    "unsupported upgrade warning interval": (
+        (f"{ABCI}/native-app/src/protocol.rs", r"^const WARNING_INTERVAL: u64 = (.+);$"),
+        (EXECUTION_POLICY, r"^UPGRADE_WARNING_INTERVAL = (.+)$"),
+        (UPGRADING, r"It logs an error every ([\d,]+) blocks\."),
+    ),
+    "release protocols": (
+        (PROTOCOLS, r"^pub static PROTOCOLS: &\[&Protocol\] = &\[&P(\d+)\];$"),
+        ("xian-stack/scripts/release_protocols.py", r"^RELEASE_PROTOCOLS = \[(\d+)\]$"),
+        (UPGRADING, r"^Current releases implement protocol `(\d+)` only\.$"),
+    ),
+    "public upgrade lead floor": (
+        (PROTOCOLS, r"^pub const PUBLIC_MIN_LEAD_BLOCKS: u64 = (.+);$"),
+        (EXECUTION_POLICY, r"^PUBLIC_SCHEDULE_LIMITS = ScheduleLimits\(min_lead_blocks=([\d_]+),"),
+        (GOVERNANCE, r"^\s+upgrade_lead_floor_blocks: int = (.+),$"),
+        (MAINNET_BUNDLE, r'^\s+"min_lead_blocks": (\d+),$'),
+        (MAINNET_MANIFEST, r'^\s+"min_lead_blocks": (\d+),$'),
+        (STACK_ALERTS, r"on \(job, instance\) xian_validator_head_height < (\d+)\)"),
+        (UPGRADING, r"^\| `min_lead_blocks` \| ([\d,]+) \| [\d,]+ \|$"),
+    ),
+    "public upgrade cancel cutoff": (
+        (PROTOCOLS, r"^pub const PUBLIC_CANCEL_CUTOFF_BLOCKS: u64 = (.+);$"),
+        (EXECUTION_POLICY, r"^PUBLIC_SCHEDULE_LIMITS = .+, cancel_cutoff_blocks=([\d_]+)\)$"),
+        (MAINNET_BUNDLE, r'^\s+"cancel_cutoff_blocks": (\d+)$'),
+        (MAINNET_MANIFEST, r'^\s+"cancel_cutoff_blocks": (\d+)$'),
+        (UPGRADING, r"^\| `cancel_cutoff_blocks` \| ([\d,]+) \| [\d,]+ \|$"),
+    ),
+    "local upgrade lead floor": (
+        (EXECUTION_POLICY, r"^LOCAL_SCHEDULE_LIMITS = ScheduleLimits\(min_lead_blocks=([\d_]+),"),
+        (LOCAL_BUNDLE, r'^\s+"min_lead_blocks": (\d+),$'),
+        (LOCAL_MANIFEST, r'^\s+"min_lead_blocks": (\d+),$'),
+        (UPGRADING, r"^\| `min_lead_blocks` \| [\d,]+ \| ([\d,]+) \|$"),
+    ),
+    "local upgrade cancel cutoff": (
+        (EXECUTION_POLICY, r"^LOCAL_SCHEDULE_LIMITS = .+, cancel_cutoff_blocks=([\d_]+)\)$"),
+        (LOCAL_BUNDLE, r'^\s+"cancel_cutoff_blocks": (\d+)$'),
+        (LOCAL_MANIFEST, r'^\s+"cancel_cutoff_blocks": (\d+)$'),
+        (UPGRADING, r"^\| `cancel_cutoff_blocks` \| [\d,]+ \| ([\d,]+) \|$"),
     ),
     # The node-owned account registry the VM's crypto.verify_account reads.
     "account policy key": (
@@ -177,6 +231,11 @@ GROUPS: dict[str, tuple[tuple[str, str], ...]] = {
         ("xian-py/src/xian_py/hybrid.py", r'^\s+return self\._sign_payload\(payload, ("[a-z_]+")\)\.hex\(\)$'),
         ("xian-py/src/xian_py/x402.py", r'^\s+role=("[a-z_]+"),$'),
         ("xian-js/packages/client/src/hybrid.ts", r'contractProofPayload\(contract, b\.sender, message\), ("[a-z_]+"),$'),
+    ),
+    "wallet approval signing role": (
+        (f"{VM_CORE}/signature_components.rs", r'^\s+Self::WalletApproval => (b"[a-z_]+"),$'),
+        ("xian-py/src/xian_py/hybrid.py", r'wallet_approval_payload\(proposal_id\), ("[a-z_]+")\)\.hex\(\)$'),
+        ("xian-js/packages/client/src/hybrid.ts", r'walletApprovalPayload\(proposalId\), ("[a-z_]+")\);$'),
     ),
     "contract account proof message limit": (
         (CRYPTO_RESOURCES, r'limit\(msg\.len\(\), (.+), "account message"\)'),
