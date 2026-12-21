@@ -72,11 +72,17 @@ accepted and the launch gates below are closed.
   The app hash is now `xian-state-root-v4`: a binary trie over SHA-256 key
   paths whose depth stays near log2(keys); the v3 treap's depth could be
   ground by an attacker. A v4 node refuses state committed under v3.
+  Exported `*args: T` / `**kwargs: T` check and promote each extra argument
+  as `T`. Contract proofs sign with the dedicated `contract_proof` role and
+  bind the verifying contract (`ctx.this`).
+  The VM reports one exact host API revision (`xvm-host-api-1`); the node
+  refuses to start on any other.
   The transaction admission revision is `xian-fastpath-admission-6`.
   Earlier V2 state requires its matching pinned runtime.
 - Deployment is source-backed: clients submit cleartext source, and validators
   compile and persist canonical IR on admission. Fresh V2 genesis commits
-  compiler admission revision `xian-admission-10`. Public export names and
+  compiler admission revision `xian-admission-10`, which refuses imports of
+  invalid contract names (E026) and of the contract itself (E027). Public export names and
   named parameters must be callable through transaction admission. Failed
   deployments report diagnostic ranges against the submitted source in receipts.
   An unexpected end of input marks a point at the end of the source.

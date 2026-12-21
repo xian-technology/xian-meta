@@ -30,7 +30,9 @@ In `xian-stack`, Validate runs smoke on branch pushes and pull requests.
 Localnet Safety adds core on pull requests targeting `main` and full on
 every push to `main` and nightly at 02:17 UTC. Manual runs can select
 either suite and default to full. The release gate requires full on `v*`
-tags. See the [trigger table](../../xian-docs-web/node/localnet-e2e.md#when-each-suite-runs).
+tags. Validator Rehearsal builds the validator image and runs
+`make validator-e2e` (standard and MatRiCT) on pushes to `main`, `v*` tags
+and manual runs. See the [trigger table](../../xian-docs-web/node/localnet-e2e.md#when-each-suite-runs).
 
 `make release-safety` runs repository validation and the full native suite.
 The E2E run produces phase evidence and a node report.
