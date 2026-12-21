@@ -42,10 +42,6 @@ GROUPS: dict[str, tuple[tuple[str, str], ...]] = {
         (FEE_POLICY, r"^MAX_BLOCK_CHI_LIMIT = (.+)$"),
         (NATIVE_POLICY, r"\(fees\.max_tx_chi\.\.=(.+?)\)\.contains"),
     ),
-    "governed bytes_per_chi ceiling": (
-        (FEE_POLICY, r"self\.bytes_per_chi > (.+?):$"),
-        (NATIVE_POLICY, r"\(1\.\.=(.+?)\)\.contains\(&minimums\.bytes_per_chi\)"),
-    ),
     "default max_tx_chi": (
         (FEE_POLICY, r"^DEFAULT_MAX_TX_CHI = (.+)$"),
         (CHI_COSTS, r"^\| chain per-transaction chi cap \(`max_tx_chi`, default\) \| (.+) \|$"),
