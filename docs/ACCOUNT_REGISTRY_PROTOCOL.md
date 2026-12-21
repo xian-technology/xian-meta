@@ -96,3 +96,21 @@ Each subsequent nonce advances by 1 to 1,024 from that sender's previous
 nonce in block order. Mempool admission uses only committed state.
 
 See [Malachite cryptography](MALACHITE_CRYPTOGRAPHY.md) for validator and peer identity.
+
+## Contract account proofs
+
+`crypto.verify_account(owner, msg, signature)` reads the node-owned policy
+(v1 or v2) and registered active keys for a canonical account handle. It
+verifies the existing hybrid frame with the current epoch, transaction role
+and a binary payload consisting of `XIAN-CONTRACT-PROOF`, bytes 00 01, the
+32 decoded owner bytes and UTF-8 message (at most 65,536 bytes). The binary
+prefix separates this payload from transaction JSON and wallet approvals.
+Both signatures must verify. The contract binds chain, application, purpose,
+expiry and replay state. Callers must never accept a record from the signer
+as authority. Key rotation invalidates outstanding proofs at the new epoch.
+
+`currency.permit` consumes one owner nonce and binds the chain, token, owner,
+spender, amount, deadline and optional application context. Only the named
+spender may redeem a contextual permit through the token. For x402 the
+context commits to the complete payment message, so a single active account
+proof authorizes the exact purchase.
