@@ -18,6 +18,11 @@ Files:
 - `check_rust_toolchain_parity.py`: checks that every Rust toolchain pin in
   the `xian-contracting` workflows equals the Rust version of the xian-stack
   node image, so CI, release wheels and the node build use one compiler
+- `check_consensus_constant_parity.py`: checks that each consensus rule
+  repeated across repos and languages (voting power and member caps, fee
+  ceilings and defaults, chi minimums, the nonce bound, the execution policy
+  identifiers) has one value in the contracts, Python and Rust node code,
+  the VM and the reference docs; move a definition and update its entry here
 - `report_workspace_shas.py`: reports resolved sibling Git refs and SHAs for
   local debugging and CI job summaries
 - `graphify_workspace.py`: checks working-file and graph freshness, and

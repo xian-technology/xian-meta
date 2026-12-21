@@ -1,6 +1,6 @@
 # Cryptography for the Malachite node
 
-**Historical proposal, deferred on 28 November 2026.** The proposal combined transparent transactions using ML-DSA-65, post-quantum peer transport, and independently provisioned hash-based release and bootstrap roots. The [node design](MALACHITE_NODE_DESIGN.md) specifies that proposal's block, state, and client interfaces. For the implemented candidate's operator workflow and rehearsal requirements, see [Fresh Malachite Release Gate](MAINNET_LAUNCH_PLAN.md#fresh-malachite-release-gate).
+**Historical proposal, deferred on 28 November 2026.** The proposal combined transparent transactions using ML-DSA-65, post-quantum peer transport, and independently provisioned hash-based release and bootstrap roots. Its node design, which specified that proposal's block, state, and client interfaces, was retired in `894f0fa`; read `docs/MALACHITE_NODE_DESIGN.md` from Git history before that commit. For the implemented candidate's operator workflow and rehearsal requirements, see [Fresh Malachite Release Gate](MAINNET_LAUNCH_PLAN.md#fresh-malachite-release-gate).
 
 ## What breaks
 

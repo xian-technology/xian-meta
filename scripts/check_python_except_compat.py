@@ -23,6 +23,7 @@ DEFAULT_REPOS = (
 SKIP_DIRS = {
     ".artifacts",
     ".git",
+    ".metrics",
     ".mypy_cache",
     ".pytest_cache",
     ".ruff_cache",
@@ -31,7 +32,9 @@ SKIP_DIRS = {
     "__pycache__",
     "build",
     "dist",
+    "graphify-out",
     "node_modules",
+    "target",
     "venv",
 }
 
