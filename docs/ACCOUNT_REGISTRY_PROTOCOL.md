@@ -24,7 +24,8 @@ Use big-endian unsigned integers. The payload is the network's canonical UTF-8
 JSON representation of its seven transaction payload fields, including the
 existing V2 numeric encoding. Lengths below count bytes. In this notation
 `00` is one NUL byte and `01` is one byte of value 1. The role is the ASCII
-string `transaction`, `authority`, `new_active` or `new_recovery`.
+string `transaction`, `authority`, `new_active`, `new_recovery` or
+`contract_proof`.
 
 ```text
 authority for legacy enrollment:
@@ -101,10 +102,12 @@ See [Malachite cryptography](MALACHITE_CRYPTOGRAPHY.md) for validator and peer i
 
 `crypto.verify_account(owner, msg, signature)` reads the node-owned policy
 (v1 or v2) and registered active keys for a canonical account handle. It
-verifies the existing hybrid frame with the current epoch, transaction role
-and a binary payload consisting of `XIAN-CONTRACT-PROOF`, bytes 00 01, the
-32 decoded owner bytes and UTF-8 message (at most 65,536 bytes). The binary
-prefix separates this payload from transaction JSON and wallet approvals.
+verifies the existing hybrid frame with the current epoch, the signing role
+`contract_proof` and a binary payload consisting of one byte with the length
+of the verifying contract's name (`ctx.this`, the contract calling
+`crypto.verify_account`), that name, the 32 decoded owner bytes and the UTF-8 message (at most 65,536 bytes). The dedicated role separates it from
+transactions, transitions and wallet approvals; the name makes a proof for one
+contract fail in every other.
 Both signatures must verify. The contract binds chain, application, purpose,
 expiry and replay state. Callers must never accept a record from the signer
 as authority. Key rotation invalidates outstanding proofs at the new epoch.

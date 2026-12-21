@@ -93,6 +93,11 @@ GROUPS: dict[str, tuple[tuple[str, str], ...]] = {
         (CONTRACT_RULES, r"limits target `(xvm-execution-\d+)`"),
         ("xian-meta/docs/COMPILER_RUNTIME_LAUNCH_STATUS.md", r"execution revision is `([^`]+)`"),
     ),
+    # Not consensus: the node <-> VM interface the node requires at startup.
+    "VM host API revision": (
+        (EXECUTION_POLICY, r'^VM_HOST_API_REVISION = "([^"]+)"$'),
+        (f"{VM_CORE}/lib.rs", r'^pub const XIAN_VM_HOST_API_REVISION: &str = "([^"]+)";$'),
+    ),
     "gas schedule": (
         (EXECUTION_POLICY, r'^VM_GAS_SCHEDULE = "([^"]+)"$'),
         (f"{VM_CORE}/lib.rs", r'^pub const XIAN_VM_SUPPORTED_GAS_SCHEDULES: &\[&str\] = &\["([^"]+)"\];$'),
@@ -145,9 +150,7 @@ GROUPS: dict[str, tuple[tuple[str, str], ...]] = {
     ),
     # Hybrid account wire (ACCOUNT_REGISTRY_PROTOCOL.md): signers, both admissions and the VM.
     "account authorization frame tag": (
-        (CRYPTO_RESOURCES, r"^const ACCOUNT_TAG: &\[u8\] = (.+);$"),
-        (COMPACT_ACCOUNT, r"^const FRAME_TAG: &\[u8\] = (.+);$"),
-        (NATIVE_AUTHORITY, r"^const FRAME: &\[u8\] = (.+);$"),
+        (COMPACT_ACCOUNT, r"^pub const FRAME_TAG: &\[u8\] = (.+);$"),
         (HYBRID, r"^FRAME_TAG = (.+)$"),
         (JS_TRANSACTION, r"^const AUTH_TAG = utf8ToBytes\((.+)\);$"),
     ),
@@ -169,9 +172,11 @@ GROUPS: dict[str, tuple[tuple[str, str], ...]] = {
         (ACCOUNT_PROTOCOL, r"XMP1_pay_record\[(\d+)\]"),
         ("xian-contracting/packages/xian-matrict/PROTOCOL.md", r"carries the ([\d,]+)-byte binary record"),
     ),
-    "contract account proof domain": (
-        (CRYPTO_RESOURCES, r"^    let domain = (.+);$"),
-        ("xian-py/src/xian_py/permits.py", r'^    return (b"[^"]+") \+ hex_bytes\(owner, 32\)'),
+    "contract proof signing role": (
+        (f"{VM_CORE}/signature_components.rs", r'^\s+Self::ContractProof => (b"[a-z_]+"),$'),
+        ("xian-py/src/xian_py/hybrid.py", r'^\s+return self\._sign_payload\(payload, ("[a-z_]+")\)\.hex\(\)$'),
+        ("xian-py/src/xian_py/x402.py", r'^\s+role=("[a-z_]+"),$'),
+        ("xian-js/packages/client/src/hybrid.ts", r'contractProofPayload\(contract, b\.sender, message\), ("[a-z_]+"),$'),
     ),
     "contract account proof message limit": (
         (CRYPTO_RESOURCES, r'limit\(msg\.len\(\), (.+), "account message"\)'),
