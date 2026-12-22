@@ -181,13 +181,11 @@ GROUPS: dict[str, tuple[tuple[str, str], ...]] = {
         (UPGRADING, r"^\| `cancel_cutoff_blocks` \| ([\d,]+) \| [\d,]+ \|$"),
     ),
     "local upgrade lead floor": (
-        (EXECUTION_POLICY, r"^LOCAL_SCHEDULE_LIMITS = ScheduleLimits\(min_lead_blocks=([\d_]+),"),
         (LOCAL_BUNDLE, r'^\s+"min_lead_blocks": (\d+),$'),
         (LOCAL_MANIFEST, r'^\s+"min_lead_blocks": (\d+),$'),
         (UPGRADING, r"^\| `min_lead_blocks` \| [\d,]+ \| ([\d,]+) \|$"),
     ),
     "local upgrade cancel cutoff": (
-        (EXECUTION_POLICY, r"^LOCAL_SCHEDULE_LIMITS = .+, cancel_cutoff_blocks=([\d_]+)\)$"),
         (LOCAL_BUNDLE, r'^\s+"cancel_cutoff_blocks": (\d+)$'),
         (LOCAL_MANIFEST, r'^\s+"cancel_cutoff_blocks": (\d+)$'),
         (UPGRADING, r"^\| `cancel_cutoff_blocks` \| [\d,]+ \| ([\d,]+) \|$"),
