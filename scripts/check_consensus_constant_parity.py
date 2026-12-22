@@ -104,6 +104,13 @@ GROUPS: dict[str, tuple[tuple[str, str], ...]] = {
         (EXECUTION_POLICY, r'^VM_HOST_API_REVISION = "([^"]+)"$'),
         (f"{VM_CORE}/lib.rs", r'^pub const XIAN_VM_HOST_API_REVISION: &str = "([^"]+)";$'),
     ),
+    # Not consensus: the index layout that tools and docs compare exactly.
+    "BDS schema version": (
+        (f"{ABCI}/src/xian/services/bds/sql.py", r"^SCHEMA_VERSION = (.+)$"),
+        ("xian-stack/scripts/rehearse-graphql.py", r'key=\'schema_version\'"\) == "(\d+)"'),
+        ("xian-docs-web/node/managing.md", r"Verify schema (\d+),"),
+        ("xian-ai-guides/README.md", r"match BDS\s+schema (\d+)\."),
+    ),
     "gas schedule": (
         (f"{VM_CORE}/lib.rs", r'^pub const XIAN_VM_SUPPORTED_GAS_SCHEDULES: &\[&str\] = &\["([^"]+)"\];$'),
         policy_row("gas_schedule"),
