@@ -33,7 +33,7 @@ accepted and the launch gates below are closed.
   code does not execute V1: V1 compilation, IR validation and stored-value
   encoding remain for migration and archival tooling, and V1 execution or
   historical replay uses the pinned older release (xian-migration pins one).
-- The current V2 execution revision is `xvm-execution-22` with gas schedule
+- The current V2 execution revision is `xvm-execution-23` with gas schedule
   `xvm-gas-8`. Use `runtime_info("xian_vm_v2")` from the selected build to
   confirm the revisions for a release. Revision 11
   priced size-dependent work (text scans, comparisons, boundary values, hash
@@ -97,8 +97,11 @@ accepted and the launch gates below are closed.
   its matching pinned runtime or a fresh genesis.
 - Deployment is source-backed: clients submit cleartext source, and validators
   compile and persist canonical IR on admission. Fresh V2 genesis commits
-  compiler admission revision `xian-admission-10`, which refuses imports of
-  invalid contract names (E026) and of the contract itself (E027). Public export names and
+  compiler admission revision `xian-admission-11`, which refuses imports of
+  invalid contract names (E026) and of the contract itself (E027), statements whose
+  indentation is not what the source shows (E028) or that Python cannot compile (E029),
+  annotations the VM cannot enforce, and misplaced or misspelled storage declarations.
+  Public export names and
   named parameters must be callable through transaction admission. Failed
   deployments report diagnostic ranges against the submitted source in receipts.
   An unexpected end of input marks a point at the end of the source.
