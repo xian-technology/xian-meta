@@ -108,6 +108,8 @@ GROUPS: dict[str, tuple[tuple[str, str], ...]] = {
     "BDS schema version": (
         (f"{ABCI}/src/xian/services/bds/sql.py", r"^SCHEMA_VERSION = (.+)$"),
         ("xian-stack/scripts/rehearse-graphql.py", r'key=\'schema_version\'"\) == "(\d+)"'),
+        ("xian-stack/docker/postgraphile/readiness.mjs", r"^    index\.schema_version === (\d+) &&$"),
+        ("xian-stack/docker/README.md", r"verified index at schema (\d+) and"),
         ("xian-docs-web/node/managing.md", r"Verify schema (\d+),"),
         ("xian-ai-guides/README.md", r"match BDS\s+schema (\d+)\."),
     ),
