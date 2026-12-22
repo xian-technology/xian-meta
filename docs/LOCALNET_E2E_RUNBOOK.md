@@ -24,12 +24,12 @@ payments, contract rollback, BDS recovery, governed fees, private transfers,
 block ordering, crash and quorum recovery, observer catch-up and nonce
 cancellation. Full requires the same 12 phases once each in the same
 relative order. It adds application and governance checks, state patches,
-resource limits, snapshot restoration, replay and isolated live pruning.
+resource limits, snapshot restoration, replay, isolated live pruning and a
+governed protocol upgrade. The `upgrade` suite runs only that last phase.
 
 In `xian-stack`, Validate runs smoke on branch pushes and pull requests.
 Localnet Safety adds core on pull requests targeting `main` and full on
-every push to `main` and nightly at 02:17 UTC, and the protocol upgrade
-suite nightly at 05:17 UTC. Manual runs can select any suite and default to
+every push to `main` and nightly at 02:17 UTC. Manual runs can select any suite and default to
 full. The release gate requires full on `v*`
 tags. Validator Rehearsal builds the validator image and runs
 `make validator-e2e` (standard and MatRiCT) on pushes to `main`, `v*` tags

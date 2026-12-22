@@ -90,7 +90,7 @@ accepted and the launch gates below are closed.
   next height's protocol stops after the height before it with exit code 86
   and refuses to restart until the operator installs a supporting release.
   It never runs a block under other rules. Release images contain no test
-  protocols. The localnet `upgrade` suite crosses a test-only protocol 2
+  protocols. The localnet `full` suite crosses a test-only protocol 2
   that charges one more base chi.
   State committed before the schedule existed has no protocol entry. That
   includes earlier V2 revisions and `xian-state-root-v3`. Such state requires

@@ -81,7 +81,7 @@ File the results with the accepted release and genesis commitments.
 Rehearse a protocol upgrade from the exact release: genesis with the public
 schedule limits (`min_lead_blocks` 10,000, `cancel_cutoff_blocks` 1,000),
 governance seeded with the matching `upgrade_lead_floor_blocks`, and the
-localnet `upgrade` suite crossing a test-only protocol. Confirm that the
+localnet `full` suite crossing a test-only protocol. Confirm that the
 release image reports `supported_protocols: [1]` and no test protocols. Confirm
 that a node without the scheduled protocol stops with exit code 86, that its
 supervisor restarts it into the same refusal, and that the protocol alerts
