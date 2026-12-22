@@ -75,7 +75,7 @@ accepted and the launch gates below are closed.
   Exported `*args: T` / `**kwargs: T` check and promote each extra argument
   as `T`. Contract proofs sign with the dedicated `contract_proof` role and
   bind the verifying contract (`ctx.this`).
-  The VM reports one exact host API revision (`xvm-host-api-1`); the node
+  The VM reports one exact host API revision (`xvm-host-api-2`); the node
   refuses to start on any other.
   The transaction admission revision is `xian-fastpath-admission-6`.
 - Genesis writes an execution schedule to `__execution_policy`. The schedule
