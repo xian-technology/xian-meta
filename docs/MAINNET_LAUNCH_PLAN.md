@@ -179,8 +179,31 @@ custody account or deploy a reviewed vault with explicitly accepted owners and
 quorum. Do not treat the draft allocation as spendable or launch-ready until
 that choice is resolved and rehearsed.
 
+### Nameservice and DEX
+
+Genesis deploys `con_nameservice`, `con_pairs`, `con_dex` and `con_dex_helper`.
+Otherwise the first account to deploy a contract under these names would own
+them, and the wallets rely on them. Trading pools need real tokens and open
+after launch.
+
+The draft names the foundation owner for every role. Decide before final genesis:
+
+- who manages the nameservice and receives its payments. The manager can hand
+  the role over later.
+- the price of a name, and whether registration is open at launch. The draft
+  keeps it closed until the manager opens it.
+- who owns the DEX contracts. This account registers LP tokens and receives the
+  protocol fees, and it cannot be replaced later. Prefer an account or contract
+  that needs several people to approve.
+
+Run `python3 scripts/sync-product-contracts.py --check` in `xian-configs` to see
+whether genesis has the current contract sources.
+
+### Approvals
+
 Before final genesis, the launch owner must publish or accept:
 
+- nameservice manager, price and opening, and the owner of the DEX contracts
 - final allocation file and generated `contracts_mainnet.json`
 - release manifest with pinned repo SHAs, image digests, and package versions
 - stable non-beta release tags for every released package/repo in the launch train
