@@ -192,9 +192,12 @@ The draft names the foundation owner for every role. Decide before final genesis
   the role over later.
 - the price of a name, and whether registration is open at launch. The draft
   keeps it closed until the manager opens it.
-- who owns the DEX contracts. This account registers LP tokens and receives the
-  protocol fees, and it cannot be replaced later. Prefer an account or contract
-  that needs several people to approve.
+- who owns the DEX. This account registers LP tokens and receives the protocol
+  fees. It can hand the DEX over later with `change_owner`, which the new owner
+  accepts. Prefer an account or contract that needs several people to approve.
+
+Only the current holder can hand a role over. If its key is lost, the account's
+recovery key has to restore access, so test that before launch.
 
 Run `python3 scripts/sync-product-contracts.py --check` in `xian-configs` to see
 whether genesis has the current contract sources.
@@ -203,7 +206,7 @@ whether genesis has the current contract sources.
 
 Before final genesis, the launch owner must publish or accept:
 
-- nameservice manager, price and opening, and the owner of the DEX contracts
+- nameservice manager, price and opening, and the owner of the DEX
 - final allocation file and generated `contracts_mainnet.json`
 - release manifest with pinned repo SHAs, image digests, and package versions
 - stable non-beta release tags for every released package/repo in the launch train
