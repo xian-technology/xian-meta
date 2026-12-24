@@ -20,7 +20,7 @@ use pinned archived packages.
 an audit script:
 
 - `contracting.compilation.vm`
-- `scripts/audit_vm_compatibility.py`
+- `scripts/audit_vm_compatibility.py` (historical: removed in December 2026)
 
 This is not the VM itself.
 
@@ -55,7 +55,7 @@ frontend subset:
 - `contracting.compilation.ir`
 - `contracting.compilation.lowering` (historical: removed with the Python V1
   compiler; lowering lives in xian-compiler-core)
-- `scripts/audit_vm_ir_lowering.py`
+- `scripts/audit_vm_ir_lowering.py` (historical: removed in December 2026)
 
 This adds:
 
