@@ -153,6 +153,12 @@
       "clone_by_default": true
     },
     {
+      "name": "xian-dao",
+      "category": "apps-protocols-integrations",
+      "tier": "light",
+      "clone_by_default": true
+    },
+    {
       "name": "xian-dex",
       "category": "apps-protocols-integrations",
       "tier": "light",

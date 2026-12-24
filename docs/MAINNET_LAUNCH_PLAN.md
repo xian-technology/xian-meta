@@ -179,12 +179,12 @@ custody account or deploy a reviewed vault with explicitly accepted owners and
 quorum. Do not treat the draft allocation as spendable or launch-ready until
 that choice is resolved and rehearsed.
 
-### Nameservice and DEX
+### Nameservice, DEX and DAO
 
-Genesis deploys `con_nameservice`, `con_pairs`, `con_dex` and `con_dex_helper`.
-Otherwise the first account to deploy a contract under these names would own
-them, and the wallets rely on them. Trading pools need real tokens and open
-after launch.
+Genesis deploys `con_nameservice`, `con_pairs`, `con_dex`, `con_dex_helper`,
+`con_dao_power` and `con_dao_factory`. Otherwise the first account to deploy a
+contract under these names would own them, and the wallets rely on them.
+Trading pools need real tokens and open after launch.
 
 The draft names the foundation owner for every role. Decide before final genesis:
 
@@ -195,6 +195,11 @@ The draft names the foundation owner for every role. Decide before final genesis
 - who owns the DEX. This account registers LP tokens and receives the protocol
   fees. It can hand the DEX over later with `change_owner`, which the new owner
   accepts. Prefer an account or contract that needs several people to approve.
+- how long voting tokens stay locked after a DAO member unlocks them. The draft
+  says three days. It applies to every DAO and can never be changed.
+
+The DAO contracts have no owner, so nobody can fix or replace them later. Get an
+outside audit before final genesis, or leave them out until there is one.
 
 Only the current holder can hand a role over. If its key is lost, the account's
 recovery key has to restore access, so test that before launch.
@@ -207,6 +212,7 @@ whether genesis has the current contract sources.
 Before final genesis, the launch owner must publish or accept:
 
 - nameservice manager, price and opening, and the owner of the DEX
+- the audit of the DAO contracts, and the unlock period of voting tokens
 - final allocation file and generated `contracts_mainnet.json`
 - release manifest with pinned repo SHAs, image digests, and package versions
 - stable non-beta release tags for every released package/repo in the launch train
