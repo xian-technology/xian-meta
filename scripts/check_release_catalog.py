@@ -48,6 +48,17 @@ def packages(repo: Path, unit: dict) -> dict[str, set[str]]:
     return {name: found[name] for name in names(unit) & found.keys()}
 
 
+def crates(repo: Path, unit: dict) -> set[str]:
+    """The Rust packages built into what a unit publishes."""
+    manifests = [repo / path / "Cargo.toml" for path in unit.get("paths", [""])]
+    return {
+        name
+        for path in manifests
+        if path.is_file()
+        for name in tomllib.loads(path.read_text()).get("dependencies", {})
+    }
+
+
 def workflow_errors(root: Path, unit: dict) -> list[str]:
     path = root / unit["repo"] / ".github/workflows" / unit["workflow"]
     text = path.read_text() if path.is_file() else ""
@@ -88,9 +99,15 @@ def unlisted_workflows(root: Path, data: dict) -> list[str]:
 
 
 def order_errors(root: Path, core: list[dict]) -> list[str]:
-    """A core unit is tagged once `after` is live, so `after` has to cover what it installs."""
+    """A core unit is tagged once `after` is live, so `after` covers what it installs and builds in.
+
+    A new version of either releases the unit again. Tagged before it, the unit would be
+    planned a second time by an `apply` that continues a stopped one. Crates of the same
+    repository are built from the tagged commit itself.
+    """
     errors = []
     owners = {name: unit["name"] for unit in core for name in names(unit)}
+    homes = {unit["name"]: unit["repo"] for unit in core}
     covered: dict[str, set[str]] = {}
     for unit in core:
         name, after = unit["name"], unit.get("after", [])
@@ -105,6 +122,11 @@ def order_errors(root: Path, core: list[dict]) -> list[str]:
             f"{name}: installs {package}, so {owners[package]} belongs in after"
             for package in sorted(installed & owners.keys())
             if owners[package] not in covered[name]
+        ]
+        errors += [
+            f"{name}: builds in {crate}, so {crate} belongs in after"
+            for crate in sorted(crates(root / unit["repo"], unit) & homes.keys())
+            if homes[crate] != unit["repo"] and crate not in covered[name]
         ]
     return errors
 

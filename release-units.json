@@ -137,7 +137,11 @@
       "pypi": {
         "project": "xian-tech-linter",
         "environment": "pypi"
-      }
+      },
+      "after": [
+        "xian-compiler-core",
+        "xian-vm-core"
+      ]
     },
     {
       "name": "xian-js",

@@ -123,6 +123,22 @@ class ReleaseCatalogTests(unittest.TestCase):
         self.data["core"][1]["after"] = []
         self.assert_error("node: installs xian-tech-sdk, so sdk belongs in after")
 
+    def test_a_core_crate_built_into_a_unit_missing_from_after_is_an_error(self):
+        self.write("sdk/Cargo.toml", '[package]\nname = "sdk"\n')
+        self.write("linter/Cargo.toml", '[dependencies]\nsdk = { git = "https://x", rev = "a" }\nserde = "1"\n')
+        self.checkout("linter")
+        self.data["core"].append(unit("linter"))
+        self.assert_error("linter: builds in sdk, so sdk belongs in after")
+        self.data["core"][-1]["after"] = ["sdk"]
+        self.assertEqual(self.errors(), [])
+
+    def test_a_crate_of_the_same_repository_needs_no_order(self):
+        self.write("sdk/vm/Cargo.toml", '[dependencies]\nsdk = { path = ".." }\n')
+        self.write("sdk/vm/pyproject.toml", '[project]\nname = "xian-tech-vm"\n')
+        self.write("sdk/vm/CHANGELOG.md", CHANGELOG)
+        self.data["core"].append(unit("vm", repo="sdk", paths=["vm/"]))
+        self.assertEqual(self.errors(), [])
+
     def test_a_dependency_through_another_unit_is_enough(self):
         self.checkout("cli", dependencies=["xian-tech-sdk"])
         self.data["core"].append(unit("cli", after=["node"]))
