@@ -58,3 +58,18 @@ class BootstrapWorkspaceTests(unittest.TestCase):
         self.assertIn("clone default-repo", self.run_bootstrap())
         self.assertTrue((self.workspace / "default-repo" / ".git").is_dir())
         self.assertIn("ok   default-repo: already exists", self.run_bootstrap())
+
+    def test_a_repository_that_cannot_be_cloned_does_not_stop_the_others(self):
+        subprocess.run(["git", "init", "--bare", "--quiet", str(self.origin)], check=True)
+        manifest = json.loads(self.manifest.read_text())
+        manifest["repos"] = [
+            {"name": "private-repo", "url": str(self.origin.with_name("missing.git"))},
+            {"name": "default-repo", "url": str(self.origin)},
+        ]
+        self.manifest.write_text(json.dumps(manifest))
+
+        with self.assertRaises(subprocess.CalledProcessError) as failure:
+            self.run_bootstrap()
+        self.assertEqual(failure.exception.returncode, 1)
+        self.assertIn("Not cloned: private-repo", failure.exception.output)
+        self.assertTrue((self.workspace / "default-repo" / ".git").is_dir())

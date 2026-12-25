@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import subprocess
 from pathlib import Path
 
@@ -17,6 +18,12 @@ def repo_url(organization: str, repo: dict) -> str:
         return repo["url"]
     slug = repo.get("slug") or repo["name"]
     return f"https://github.com/{organization}/{slug}.git"
+
+
+def clone(command: list[str]) -> bool:
+    """A repo without access fails here instead of asking for a password."""
+    env = {**os.environ, "GIT_TERMINAL_PROMPT": "0"}
+    return subprocess.run(command, check=False, env=env).returncode == 0
 
 
 def parse_args() -> argparse.Namespace:
@@ -55,6 +62,7 @@ def main() -> int:
     if not args.dry_run:
         workspace_root.mkdir(parents=True, exist_ok=True)
 
+    failed = []
     for repo in manifest.get("repos", []):
         name = repo["name"]
         if repo.get("tier") == "exempt":
@@ -75,10 +83,13 @@ def main() -> int:
             print("dry  " + " ".join(command))
             continue
 
-        print(f"clone {name}")
-        subprocess.run(command, check=True)
+        print(f"clone {name}", flush=True)
+        if not clone(command):
+            failed.append(name)
 
-    return 0
+    if failed:
+        print(f"Not cloned: {', '.join(failed)}. A private repo needs access.")
+    return bool(failed)
 
 
 if __name__ == "__main__":

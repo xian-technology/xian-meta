@@ -47,6 +47,8 @@ python3 ./scripts/bootstrap_workspace.py --workspace-root ..             # clone
 ```
 
 `workspace-repos.json` decides which repos are cloned. Existing checkouts are left alone.
+`xian-bridge` is private. Without access the script names it at the end, after it has cloned
+the others.
 
 ## Principles
 
