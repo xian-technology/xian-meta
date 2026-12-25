@@ -20,6 +20,12 @@ def repo_url(organization: str, repo: dict) -> str:
     return f"https://github.com/{organization}/{slug}.git"
 
 
+def skip_reason(repo: dict, include_exempt: bool) -> str | None:
+    if repo.get("tier") == "exempt":
+        return None if include_exempt else "exempt"
+    return None if repo.get("clone_by_default", True) else "clone_by_default=false"
+
+
 def clone(command: list[str]) -> bool:
     """A repo without access fails here instead of asking for a password."""
     env = {**os.environ, "GIT_TERMINAL_PROMPT": "0"}
@@ -65,12 +71,8 @@ def main() -> int:
     failed = []
     for repo in manifest.get("repos", []):
         name = repo["name"]
-        if repo.get("tier") == "exempt":
-            if not args.include_exempt:
-                print(f"skip {name}: exempt")
-                continue
-        elif not repo.get("clone_by_default", True):
-            print(f"skip {name}: clone_by_default=false")
+        if reason := skip_reason(repo, args.include_exempt):
+            print(f"skip {name}: {reason}")
             continue
 
         target = workspace_root / name
