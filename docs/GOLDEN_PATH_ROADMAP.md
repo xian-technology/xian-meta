@@ -5,7 +5,7 @@
 Current cross-repo product roadmap.
 
 The first golden-path foundation is implemented: SDK integration examples,
-template-driven network creation, local and remote operator workflows, product
+local network creation, local and remote operator workflows, product
 repo bootstrap flows, and whole-stack validation all exist. This file now tracks
 the current direction rather than the completed implementation plan.
 
@@ -13,8 +13,9 @@ the current direction rather than the completed implementation plan.
 
 The intended flow for a normal engineering team is:
 
-1. choose a purposeful network template
-2. start it locally or remotely
+1. create a local network with `xian network localnet init`, or prepare nodes for
+   a remote one
+2. start it
 3. run an SDK example or deploy a product repo onto the running chain
 4. integrate it from a Python service or worker
 5. read state, history, and events through stable APIs
@@ -25,9 +26,8 @@ common path obvious and boring.
 
 ## What Exists Now
 
-- `xian-configs` owns canonical network templates, manifests, and system
-  contract bundles.
-- `xian-cli` exposes network creation, node lifecycle, and contract helpers.
+- `xian-configs` owns canonical network manifests and system contract bundles.
+- `xian-cli` exposes localnet creation, node lifecycle, and contract helpers.
 - `xian-stack` owns local runtime, monitoring, localnet, release, and
   validation harnesses.
 - `xian-deploy` owns profile-driven remote operator playbooks.
