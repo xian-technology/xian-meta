@@ -12,7 +12,7 @@ PINS = ROOT / "action-pins.json"
 GITHUB = "https://github.com/"
 OWN = "xian-technology/"
 USES = re.compile(
-    r"""^([ -]*uses: +)["']?([^\s"'@#]+)(?:@[^\s"']+)?["']?(?: *#.*)?$""", re.MULTILINE
+    r"""^([ -]*uses: +)["']?([^\s"'@#]+)(?:@[^\s"']+)?["']?[ \t]*(?:#.*)?$""", re.MULTILINE
 )
 
 

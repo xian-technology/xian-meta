@@ -31,6 +31,11 @@ class RewriteTests(unittest.TestCase):
                 text = f"      - uses: actions/checkout@{reference}\n"
                 self.assertEqual(self.rewrite(text), (pinned, []))
 
+    def test_a_space_at_the_end_of_the_line_hides_nothing(self):
+        text = "- uses: actions/checkout@v7 \n- uses: other/tool@v1\t\n"
+        expected = f"- uses: actions/checkout@{NEW} # v7\n- uses: other/tool@v1\t\n"
+        self.assertEqual(self.rewrite(text), (expected, ["other/tool"]))
+
     def test_the_text_around_a_reference_is_kept(self):
         text = (
             '  a:\n    - name: x\n      uses: "actions/checkout@v7"\n      with:\n        ref: v7\n'
