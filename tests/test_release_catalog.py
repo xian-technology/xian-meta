@@ -21,8 +21,8 @@ WORKFLOW = """on:
 jobs:
   x:
     steps:
-      - uses: xian-technology/xian-meta/.github/actions/release-notes@abc
-      - run: gh release create
+      - uses: xian-technology/xian-meta/.github/actions/check-release@abc
+      - uses: xian-technology/xian-meta/.github/actions/github-release@abc
 """
 CHANGELOG = "# Changelog\n\n## Unreleased\n"
 
@@ -85,14 +85,14 @@ class ReleaseCatalogTests(unittest.TestCase):
         self.assert_error("sdk: release.yml does not publish v* tags")
 
     def test_a_workflow_without_a_github_release_is_an_error(self):
-        text = WORKFLOW.format(tag="v*").replace("gh release create", "true")
+        text = WORKFLOW.format(tag="v*").replace("actions/github-release@", "actions/other@")
         self.write("sdk/.github/workflows/release.yml", text)
-        self.assert_error("sdk: release.yml creates no GitHub release")
+        self.assert_error("sdk: release.yml does not use github-release")
 
     def test_a_workflow_that_ignores_the_changelog_is_an_error(self):
-        text = WORKFLOW.format(tag="v*").replace("actions/release-notes@", "actions/other@")
+        text = WORKFLOW.format(tag="v*").replace("actions/check-release@", "actions/other@")
         self.write("sdk/.github/workflows/release.yml", text)
-        self.assert_error("sdk: release.yml does not read its notes from the changelog")
+        self.assert_error("sdk: release.yml does not use check-release")
 
     def test_a_missing_changelog_is_an_error(self):
         (self.root / "sdk/CHANGELOG.md").unlink()

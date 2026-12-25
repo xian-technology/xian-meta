@@ -13,166 +13,215 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout xian-meta
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           path: xian-meta
 
       - name: Checkout xian-abci
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           repository: ${{ github.repository_owner }}/xian-abci
           ref: main
           path: xian-abci
 
       - name: Checkout xian-cli
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           repository: ${{ github.repository_owner }}/xian-cli
           ref: main
           path: xian-cli
 
       - name: Checkout xian-configs
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           repository: ${{ github.repository_owner }}/xian-configs
           ref: main
           path: xian-configs
 
       - name: Checkout xian-contracting
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           repository: ${{ github.repository_owner }}/xian-contracting
           ref: main
           path: xian-contracting
 
       - name: Checkout xian-deploy
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           repository: ${{ github.repository_owner }}/xian-deploy
           ref: main
           path: xian-deploy
 
       - name: Checkout xian-docs-web
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           repository: ${{ github.repository_owner }}/xian-docs-web
           ref: main
           path: xian-docs-web
 
       - name: Checkout xian-governance-web
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           repository: ${{ github.repository_owner }}/xian-governance-web
           ref: main
           path: xian-governance-web
 
       - name: Checkout xian-js
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           repository: ${{ github.repository_owner }}/xian-js
           ref: main
           path: xian-js
 
       - name: Checkout xian-linter
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           repository: ${{ github.repository_owner }}/xian-linter
           ref: main
           path: xian-linter
 
       - name: Checkout xian-py
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           repository: ${{ github.repository_owner }}/xian-py
           ref: main
           path: xian-py
 
       - name: Checkout xian-wallet-browser
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           repository: ${{ github.repository_owner }}/xian-wallet-browser
           ref: main
           path: xian-wallet-browser
 
       - name: Checkout xian-wallet-mobile
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           repository: ${{ github.repository_owner }}/xian-wallet-mobile
           ref: main
           path: xian-wallet-mobile
 
       - name: Checkout xian-stack
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           repository: ${{ github.repository_owner }}/xian-stack
           ref: main
           path: xian-stack
 
       - name: Checkout xian-ai-guides
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           repository: ${{ github.repository_owner }}/xian-ai-guides
           ref: main
           path: xian-ai-guides
 
       - name: Checkout xian-ai-skills
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           repository: ${{ github.repository_owner }}/xian-ai-skills
           ref: main
           path: xian-ai-skills
 
       - name: Checkout xian-wallet-cli
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           repository: ${{ github.repository_owner }}/xian-wallet-cli
           ref: main
           path: xian-wallet-cli
 
       - name: Checkout xian-dex
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           repository: ${{ github.repository_owner }}/xian-dex
           ref: main
           path: xian-dex
 
       - name: Checkout xian-dex-automation
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           repository: ${{ github.repository_owner }}/xian-dex-automation
           ref: main
           path: xian-dex-automation
 
       - name: Checkout xian-hub-web
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           repository: ${{ github.repository_owner }}/xian-hub-web
           ref: main
           path: xian-hub-web
 
       - name: Checkout xian-mcp-server
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           repository: ${{ github.repository_owner }}/xian-mcp-server
           ref: main
           path: xian-mcp-server
 
       - name: Checkout xian-nft
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           repository: ${{ github.repository_owner }}/xian-nft
           ref: main
           path: xian-nft
 
       - name: Checkout xian-tg-bot
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           repository: ${{ github.repository_owner }}/xian-tg-bot
           ref: main
           path: xian-tg-bot
 
+      - name: Checkout xian-contracts
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          repository: ${{ github.repository_owner }}/xian-contracts
+          ref: main
+          path: xian-contracts
+
+      - name: Checkout xian-dao
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          repository: ${{ github.repository_owner }}/xian-dao
+          ref: main
+          path: xian-dao
+
+      - name: Checkout xian-ide-web
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          repository: ${{ github.repository_owner }}/xian-ide-web
+          ref: main
+          path: xian-ide-web
+
+      - name: Checkout xian-playground-web
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          repository: ${{ github.repository_owner }}/xian-playground-web
+          ref: main
+          path: xian-playground-web
+
+      - name: Checkout xian-stable-protocol
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          repository: ${{ github.repository_owner }}/xian-stable-protocol
+          ref: main
+          path: xian-stable-protocol
+
+      - name: Checkout xian-technology-web
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          repository: ${{ github.repository_owner }}/xian-technology-web
+          ref: main
+          path: xian-technology-web
+
+      - name: Checkout xian-xips
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          repository: ${{ github.repository_owner }}/xian-xips
+          ref: main
+          path: xian-xips
+
       - name: Set up Python 3.14
-        uses: actions/setup-python@v6
+        uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
         with:
           python-version: "3.14"
 
@@ -184,6 +233,7 @@ jobs:
           python ./scripts/check_repo_conventions.py --workspace-root .. --allow-missing xian-bridge
           python ./scripts/check_python_except_compat.py --workspace-root ..
           python ./scripts/check_release_catalog.py --workspace-root ..
+          python ./scripts/action_pins.py check --workspace-root ..
           python ./scripts/check_release_helper_parity.py --workspace-root ..
           python ./scripts/check_rust_toolchain_parity.py --workspace-root ..
           python ./scripts/check_consensus_constant_parity.py --workspace-root ..

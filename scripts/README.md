@@ -18,11 +18,17 @@ Small checks and helpers for the whole workspace.
   shared published helper
 - `check_release_catalog.py`: compares `../release-units.json` with the packages,
   dependencies and release workflows of the repos, so a new package or a release
-  workflow without a GitHub release cannot be missed. It also checks the format
+  workflow without the shared steps cannot be missed. It also checks the format
   of every changelog. It names the checkouts it could not find
-- `changelog.py`: dates the unreleased entries of a `CHANGELOG.md` for a release
-  and hands the notes of a tag to a release workflow. The orchestrator in
-  `xian-stack` reads the next version through it. The format is described in
+- `action_pins.py`: writes the commits in `../action-pins.json` into the workflows
+  of all repos (`sync`), looks up newer ones (`update`) and is a CI check (`check`)
+- `release_steps.py`: the steps behind the shared release actions in
+  `../.github/actions`. It runs with the Python of the GitHub runner, so keep it
+  working on Python 3.12
+- `protect_tags.py`: keeps the tags of the release repos from being moved or
+  deleted on GitHub. It needs an administrator's `gh` login
+- `changelog.py`: dates the unreleased entries of a `CHANGELOG.md` for a release.
+  The orchestrator in `xian-stack` reads the next version through it. The format is described in
   [REPO_CONVENTIONS.md](../docs/REPO_CONVENTIONS.md#changelog)
 - `check_rust_toolchain_parity.py`: checks that every Rust toolchain pin in
   the `xian-contracting` workflows equals the Rust version of the xian-stack

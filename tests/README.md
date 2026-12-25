@@ -10,6 +10,8 @@ Tests of the workspace scripts in [`scripts/`](../scripts/README.md).
   temporary workspaces
 - `test_graphify_workspace.py` — freshness of code graphs, with temporary Git repositories
 - `test_release_catalog.py`, `test_release_helper_parity.py` — release units and helpers
+- `test_release_steps.py` — the shared release actions, with stand-ins for `gh` and `npm`
+- `test_action_pins.py`, `test_protect_tags.py` — pinned actions and protected tags
 - `test_consensus_constant_parity.py`, `test_rust_toolchain_parity.py`,
   `test_python_except_compat.py` — values and syntax shared by several repos
 - `test_test_isolation_verifier.py` — the isolation check

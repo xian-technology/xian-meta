@@ -154,10 +154,43 @@ The largest heading under `Unreleased` decides the version:
   `python3 ../xian-meta/scripts/changelog.py release X.Y.Z` in its repo.
 - Never edit the section of a published version.
 
-`check_release_catalog.py` checks the format and that every release workflow
-reads its notes through `.github/actions/release-notes`. That action fails
-without a section for the tag, so a workflow calls it before it publishes
-anything.
+`check_release_catalog.py` checks the format.
+
+## Workflows
+
+Every GitHub action is pinned to a full commit, because a tag such as `v7` can be
+moved to other code. `xian-meta/action-pins.json` holds the one commit that all
+repos use:
+
+```yaml
+uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+```
+
+- In a new workflow, write the action without a commit and run
+  `python3 ../xian-meta/scripts/action_pins.py sync`. An action that is not
+  listed yet needs an entry first.
+- Nothing updates the commits by itself. Before a release train, run
+  `action_pins.py update` and then `sync`, and let CI pass in every repo.
+
+Every release workflow uses the same steps from `xian-meta/.github/actions`:
+
+| Action | What it does |
+| --- | --- |
+| `check-release` | requires a commit on `main`, matching versions and a changelog section, and returns the notes |
+| `check-dist` | accepts one source archive and the wheels of a Python package |
+| `publish-npm` | publishes a fixed set of npm packages and keeps one that is live already |
+| `github-release` | creates the GitHub release, or adds the files a broken run left out |
+
+Run `check-release` before anything is published. Building and testing stay in
+each repo. After a change to these actions, push `xian-meta`, run
+`action_pins.py update xian-technology/xian-meta` and `sync`, and push the repos.
+
+## Release Tags
+
+A published tag never changes. `xian-meta/scripts/protect_tags.py apply` adds a
+rule on GitHub to every repo in `release-units.json` that refuses to move or delete
+a tag, for administrators too. Run it for a new release repo. `check` shows what is
+missing.
 
 ## Progressive Disclosure
 

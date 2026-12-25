@@ -8,7 +8,8 @@ from pathlib import Path
 DOCKERFILE = "xian-stack/docker/xian-node.Dockerfile"
 WORKFLOWS = "xian-contracting/.github/workflows"
 IMAGE = re.compile(r"^ARG RUST_IMAGE=rust:(\d+\.\d+\.\d+)-", re.MULTILINE)
-PIN = re.compile(r"(?:dtolnay/rust-toolchain@|rust-toolchain:\s*)(\S+)")
+# The version is the comment behind the commit of the action.
+PIN = re.compile(r"(?:dtolnay/rust-toolchain@(?:[0-9a-f]{40} # )?|rust-toolchain:\s*)(\S+)")
 
 
 def check(workspace: Path) -> list[str]:

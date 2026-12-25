@@ -10,6 +10,7 @@
 
 ## Project Layout
 - `workspace-repos.json`: canonical sibling repo manifest, convention tiers, default clone policy, and explicit exemptions.
+- `action-pins.json`: the commit of every GitHub action. `scripts/action_pins.py` writes it into all repos.
 - `release-units.json`: every package and app that has releases, with its tag, workflow, registries and release order. `xian-stack/scripts` reads it.
 - `docs/WORKSPACE.md`: progressive-disclosure front door for the full sibling workspace.
 - `docs/REPO_CONVENTIONS.md`: authoritative repo structure standard.

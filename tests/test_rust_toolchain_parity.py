@@ -9,6 +9,7 @@ SPEC = importlib.util.spec_from_file_location(
 parity = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(parity)
 
+COMMIT = "a" * 40
 IMAGE = "ARG RUST_IMAGE=rust:1.100.0-bookworm@sha256:abc\n"
 
 
@@ -29,11 +30,16 @@ class RustToolchainParityTests(unittest.TestCase):
 
     def test_matching_pins_pass(self):
         with tempfile.TemporaryDirectory() as directory:
-            workflow = "uses: dtolnay/rust-toolchain@1.100.0\nrust-toolchain: 1.100.0\n"
+            workflow = f"uses: dtolnay/rust-toolchain@{COMMIT} # 1.100.0\nrust-toolchain: 1.100.0\n"
             self.assertEqual(parity.check(workspace(Path(directory), IMAGE, workflow)), [])
 
     def test_floating_or_different_pins_fail(self):
-        for workflow in ("uses: dtolnay/rust-toolchain@stable\n", "rust-toolchain: 1.99.0\n"):
+        for workflow in (
+            "uses: dtolnay/rust-toolchain@stable\n",
+            f"uses: dtolnay/rust-toolchain@{COMMIT}\n",
+            f"uses: dtolnay/rust-toolchain@{COMMIT} # 1.99.0\n",
+            "rust-toolchain: 1.99.0\n",
+        ):
             with tempfile.TemporaryDirectory() as directory:
                 root = workspace(Path(directory), IMAGE, workflow)
                 self.assertEqual(len(parity.check(root)), 1)

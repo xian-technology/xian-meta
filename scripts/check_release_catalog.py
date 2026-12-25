@@ -11,7 +11,7 @@ import changelog
 
 ROOT = Path(__file__).resolve().parents[1]
 TAG = re.compile(r"""^ +- ["']?([\w-]*v)\*["']?$""", re.MULTILINE)
-NOTES = "xian-meta/.github/actions/release-notes@"
+SHARED = "xian-technology/xian-meta/.github/actions/"
 MANIFESTS = ("pyproject.toml", "package.json", "npm/package.json", "packages/*/package.json")
 
 
@@ -53,11 +53,11 @@ def workflow_errors(root: Path, unit: dict) -> list[str]:
     text = path.read_text() if path.is_file() else ""
     if unit["tag_prefix"] not in TAG.findall(text):
         return [f"{unit['name']}: {unit['workflow']} does not publish {unit['tag_prefix']}* tags"]
-    if "gh release create" not in text:
-        return [f"{unit['name']}: {unit['workflow']} creates no GitHub release"]
-    if NOTES not in text:
-        return [f"{unit['name']}: {unit['workflow']} does not read its notes from the changelog"]
-    return []
+    return [
+        f"{unit['name']}: {unit['workflow']} does not use {action}"
+        for action in ("check-release", "github-release")
+        if f"{SHARED}{action}@" not in text
+    ]
 
 
 def changelog_errors(root: Path, unit: dict) -> list[str]:
