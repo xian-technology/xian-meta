@@ -1,19 +1,26 @@
 # Folder README Template
 
+Use this for a folder that is an architectural boundary or a likely starting
+point. Leave out a section that has nothing to say. The rules are in
+[Folder README Content](REPO_CONVENTIONS.md#folder-readme-content).
+
 ```md
 # <Folder Name>
 
 ## Purpose
-- One short paragraph or 2-4 bullets describing what this folder owns.
+
+<One short paragraph on what this folder owns.>
 
 ## Contents
-- `<important file or subfolder>`: what it contains
-- `<important file or subfolder>`: what it contains
+
+- `<important file or subfolder>` — what it contains
+- `<important file or subfolder>` — what it contains
 
 ## Notes
-- Mention constraints, sensitive areas, or things that should not be changed casually.
+
+- <Constraints, sensitive areas, or things that should not be changed casually.>
 
 ## Next
-- Point to the next folder or file a reader should open.
-```
 
+- <The next folder or file a reader should open.>
+```

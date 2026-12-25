@@ -1,9 +1,10 @@
 # Scripts
 
-This folder contains lightweight tooling that helps keep the shared `xian-meta`
-conventions enforceable.
+## Purpose
 
-Files:
+Small checks and helpers for the whole workspace.
+
+## Contents
 
 - `bootstrap_workspace.py`: reads `../workspace-repos.json` and clones missing
   sibling repos into the expected local layout, or prints commands with
@@ -22,6 +23,8 @@ Files:
 - `check_rust_toolchain_parity.py`: checks that every Rust toolchain pin in
   the `xian-contracting` workflows equals the Rust version of the xian-stack
   node image, so CI, release wheels and the node build use one compiler
+- `check_python_except_compat.py`: finds `except A, B:` without parentheses, which
+  Python before 3.14 rejects
 - `check_consensus_constant_parity.py`: checks that each consensus rule
   repeated across repos and languages (voting power and member caps, fee
   ceilings and defaults, chi minimums, the nonce bound, the execution policy
@@ -43,6 +46,8 @@ Files:
   that the next test receives fresh directories. `isolation_probe.py` supplies
   the temporary tests; it is not a standalone test suite.
 
+## Isolation Check
+
 Run the isolation check after installing each repository's test environment:
 
 ```bash
@@ -55,5 +60,6 @@ It uses each repository's `.venv/bin/python`. Use `--repo xian-abci` or
 The check requires a supported POSIX node platform and removes its temporary
 probes and child processes, including on failure.
 
-Do not turn this folder into a general automation dump. Keep it limited to
-workspace-wide convention helpers.
+## Notes
+
+- Keep this folder limited to helpers for the whole workspace.

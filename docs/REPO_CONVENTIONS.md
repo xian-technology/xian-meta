@@ -123,45 +123,50 @@ whole workspace.
 
 ## Root README Standard
 
-Every main repo root `README.md` should be optimized for a human engineer who
-is evaluating or using the repo professionally.
+Every root `README.md` serves a person who is evaluating or using the repo.
+All repos share the same sections in the same order, so a reader who knows one
+repo can find their way in the others. Start from
+[README_TEMPLATE.md](README_TEMPLATE.md).
 
-The root README should describe:
+| Section | Required | Content |
+| --- | --- | --- |
+| Title and summary | yes | the repo name, CI, package and license badges, and one or two short paragraphs: what it is, who uses it, published package names |
+| `## Overview` | yes | how the parts fit together, usually with a small diagram, and what neighbouring repos own |
+| `## Status` | when it matters | maturity or launch state of a product or protocol |
+| `## Quick Start` | yes | requirements, then the shortest path to a working result |
+| topic sections | as needed | one section per task or feature, named after it |
+| `## Configuration` | when there are settings | a table of settings, defaults and meaning |
+| `## Principles` | yes | rules and boundaries that someone changing the repo must know |
+| `## Key Directories` | yes | what lives where |
+| `## Validation` | yes | the commands to run before a push |
+| `## Related Docs` | yes | links to `AGENTS.md`, architecture, backlog and deeper guides |
+| `## License` | yes | the license, with any exception, and a link to `LICENSE` |
 
-1. what the repo is for
-2. how to use it first
-3. the important principles or boundaries of the repo
-4. where to go deeper
+Writing rules:
 
-The README should describe the current repo, not the path taken to get there.
-Avoid change-log wording such as:
+- **Describe the repo as it is.** Leave out how it got there. Words such as
+  `now`, `old`, `new`, `still` and `no longer` belong in a README only when the
+  contrast is needed for safe use.
+- **Answer first.** The summary says what the repo is before it says how it
+  works. A detail that only matters later goes into its topic section.
+- **Keep it readable in one sitting.** Move long reference material to `docs/`
+  or the documentation site and link to it.
+- **Use absolute links to other repos.** GitHub resolves `../other-repo` inside
+  the current repo, so such a link is a 404. Write
+  `https://github.com/xian-technology/<repo>`, and link user documentation as
+  `https://docs.xian.technology/<page>`.
+- **Use absolute links everywhere in a README that a package index shows.** PyPI
+  does not resolve relative links, so the root README of a published Python
+  package links to its own files with full GitHub URLs.
+- **Check what you write.** Every command, path, setting and version must exist.
 
-- `now`
-- `old`
-- `new`
-- `still`
-- `no longer`
-
-unless the historical contrast is necessary for safe use.
-
-Recommended top-level structure:
-
-1. repo title and one-paragraph summary
-2. `## Quick Start` or `## Common Workflows`
-3. `## Principles` or `## Scope`
-4. `## Key Directories`
-5. `## Validation`
-6. `## Related Docs`
-
-Only `## Validation` and `## Related Docs` are mandatory as stable headings.
-The rest may vary by repo as long as the README remains short, current-state
-oriented, and useful to humans.
-
-The docs site repo follows the same idea, but its internal links should point
-to `.meta/ARCHITECTURE.md` and `.meta/BACKLOG.md` instead of `docs/`. If the
-root README is part of a published docs build, those `.meta/` references may
+The docs site repo follows the same standard, but its internal links should
+point to `.meta/ARCHITECTURE.md` and `.meta/BACKLOG.md` instead of `docs/`. If
+the root README is part of a published docs build, those `.meta/` references may
 need to be plain path references instead of markdown links so the build does
 not treat them as public-site dead links.
+
+Forks and other exempt repos keep the shape of their upstream README.
 
 ## Change Workflow
 
@@ -241,12 +246,18 @@ Do not add `README.md` to every small utility folder.
 
 ## Folder README Content
 
-Each folder README should stay short and answer four questions:
+Start from [FOLDER_README_TEMPLATE.md](FOLDER_README_TEMPLATE.md). Each folder
+README should stay short and answer four questions:
 
-1. What does this folder own?
-2. What are the important files or subfolders?
-3. What should not be changed casually?
-4. Where should a reader go next?
+1. What does this folder own? (`## Purpose`)
+2. What are the important files or subfolders? (`## Contents`)
+3. What should not be changed casually? (`## Notes`)
+4. Where should a reader go next? (`## Next`)
+
+Leave out a section that has nothing to say. A README that is the front page of
+a published package, a contract, an example app or a deployment role is a guide
+of its own: it keeps the sections its readers need, and follows the writing
+rules above.
 
 ## Naming Guidance
 

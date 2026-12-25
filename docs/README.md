@@ -1,18 +1,16 @@
 # Docs
 
-This folder contains the shared repo-structure standard and stack-wide design
-notes for the Xian workspace.
+## Purpose
 
-The scope here is intentionally narrow:
+The shared repo standard and the designs that span several Xian repos:
 
 - shared conventions
 - shared workflows
 - cross-repo design contracts
 
-Repo-local implementation notes and future-work details should stay in the
-owning repo.
+Notes and plans of a single repo stay in that repo.
 
-Files:
+## Contents
 
 - [Validator participation](VALIDATOR_PARTICIPATION.md) defines how the node, monitoring, CLI and governance interpret signing observations.
 - [V2 numeric specification](NUMERIC_PROFILE_V2.md) defines exact arithmetic and interchange for fresh V2 networks.
@@ -34,6 +32,8 @@ Files:
 - `COMPILER_RUNTIME_LAUNCH_STATUS.md`: reconciled compiler/runtime readiness status
 - `README_TEMPLATE.md`: the shared root README shape for the main repos
 - `FOLDER_README_TEMPLATE.md`: the short per-folder entrypoint template
+- `ACCOUNT_REGISTRY_PROTOCOL.md`: wire protocol and committed state of hybrid accounts
+- `MALACHITE_CRYPTOGRAPHY.md`: cryptography of the Malachite node and its post-quantum plan
 - `MULTI_ACCOUNT_SUPPORT.md`: protocol-level design for multi-scheme transaction accounts
 - `XIAN_VM_EXECUTION_MODEL.md`: original V1 execution model design record
 - `XIAN_VM_FOUNDATION_BASELINE.md`: historical record of the first VM implementation slice
