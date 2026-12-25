@@ -1,0 +1,26 @@
+name: Publish to npm
+description: >-
+  Publish packed npm packages with provenance. A package that is live already has to
+  be identical and is kept. The job needs setup-node with registry-url and id-token: write.
+
+inputs:
+  tag:
+    description: The tag to release.
+    default: ${{ github.ref_name }}
+  directory:
+    description: The folder with the .tgz files, relative to the workspace.
+    required: true
+  packages:
+    description: The names of all packages in the folder, in the order to publish them.
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        TAG: ${{ inputs.tag }}
+        DIRECTORY: ${{ inputs.directory }}
+        PACKAGES: ${{ inputs.packages }}
+      # PACKAGES is a list, so it is not quoted.
+      run: python3 "$GITHUB_ACTION_PATH/../../../scripts/release_steps.py" npm "$TAG" "$DIRECTORY" $PACKAGES

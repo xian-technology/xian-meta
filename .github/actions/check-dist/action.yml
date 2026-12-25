@@ -1,0 +1,23 @@
+name: Check Python distributions
+description: Check that a folder holds the source archive and the wheels of one release.
+
+inputs:
+  tag:
+    description: The tag to release, or the planned tag of a rehearsal.
+    default: ${{ github.ref_name }}
+  name:
+    description: The name of the package on PyPI.
+    required: true
+  directory:
+    description: The folder, relative to the workspace.
+    default: dist
+
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        TAG: ${{ inputs.tag }}
+        DIRECTORY: ${{ inputs.directory }}
+        NAME: ${{ inputs.name }}
+      run: python3 "$GITHUB_ACTION_PATH/../../../scripts/release_steps.py" dist "$TAG" "$DIRECTORY" "$NAME"

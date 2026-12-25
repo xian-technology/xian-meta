@@ -1,0 +1,31 @@
+name: Create the GitHub release
+description: >-
+  Create the GitHub release of an existing tag. A second run only adds missing files.
+  The job needs contents: write.
+
+inputs:
+  tag:
+    description: The tag to release.
+    default: ${{ github.ref_name }}
+  name:
+    description: The name in the title. The version is added.
+    required: true
+  notes:
+    description: The notes from check-release. GitHub's list of changes is added.
+    required: true
+  files:
+    description: Files or patterns to attach, relative to the workspace.
+    default: ""
+
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+        TAG: ${{ inputs.tag }}
+        NAME: ${{ inputs.name }}
+        RELEASE_NOTES: ${{ inputs.notes }}
+        FILES: ${{ inputs.files }}
+      # FILES is a list of patterns that the script expands and checks.
+      run: set -f; python3 "$GITHUB_ACTION_PATH/../../../scripts/release_steps.py" github "$TAG" "$NAME" $FILES

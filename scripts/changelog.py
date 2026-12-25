@@ -3,9 +3,7 @@
 
 import argparse
 import datetime
-import os
 import re
-import secrets
 from pathlib import Path
 
 UNRELEASED = "Unreleased"
@@ -99,35 +97,18 @@ def notes(text: str, version: str) -> str:
     return body + "\n"
 
 
-def write_notes(file: Path, tag: str) -> None:
-    """Set the step output `notes` in a release workflow."""
-    # A tag from before the changelog can still be published again.
-    body = notes(file.read_text(), re.sub(r"^(.*-)?v", "", tag)) if file.is_file() else ""
-    end = secrets.token_hex(16)
-    with Path(os.environ["GITHUB_OUTPUT"]).open("a") as output:
-        output.write(f"notes<<{end}\n{body}{end}\n")
-
-
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
-    for name, target, text in (
-        ("release", "version", "Move the unreleased entries under a version."),
-        ("notes", "tag", "Hand the notes of a tag to a release workflow."),
-    ):
-        command = commands.add_parser(name, help=text)
-        command.add_argument("target", metavar=target)
-        command.add_argument("--file", type=Path, default=Path("CHANGELOG.md"))
+    command = commands.add_parser("release", help="Move the unreleased entries under a version.")
+    command.add_argument("version")
+    command.add_argument("--file", type=Path, default=Path("CHANGELOG.md"))
     args = parser.parse_args()
+    today = datetime.date.today().isoformat()
     try:
-        if args.command == "notes":
-            write_notes(args.file, args.target)
-        else:
-            today = datetime.date.today().isoformat()
-            args.file.write_text(release(args.file.read_text(), args.target, today))
+        args.file.write_text(release(args.file.read_text(), args.version, today))
     except ChangelogError as error:
-        prefix = "::error::" if args.command == "notes" else ""
-        print(f"{prefix}{args.file}: {error}")
+        print(f"{args.file}: {error}")
         return 1
     return 0
 

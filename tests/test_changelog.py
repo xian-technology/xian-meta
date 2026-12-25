@@ -1,8 +1,6 @@
 import contextlib
 import importlib.util
 import io
-import os
-import subprocess
 import tempfile
 import unittest
 from pathlib import Path
@@ -107,14 +105,11 @@ class CommandTests(unittest.TestCase):
         directory = tempfile.TemporaryDirectory()
         self.addCleanup(directory.cleanup)
         self.file = Path(directory.name) / "CHANGELOG.md"
-        self.output = Path(directory.name) / "output"
 
     def run_command(self, *arguments):
         printed = io.StringIO()
-        environment = {**os.environ, "GITHUB_OUTPUT": str(self.output)}
         with (
             patch("sys.argv", ["changelog.py", *arguments, "--file", str(self.file)]),
-            patch.dict(os.environ, environment),
             contextlib.redirect_stdout(printed),
         ):
             return changelog.main(), printed.getvalue()
@@ -124,40 +119,12 @@ class CommandTests(unittest.TestCase):
         self.assertEqual(self.run_command("release", "1.5.0")[0], 0)
         self.assertEqual(changelog.newest(self.file.read_text()), "1.5.0")
 
-    def test_notes_are_handed_to_the_workflow_for_any_tag_form(self):
+    def test_a_refused_release_leaves_the_file_alone(self):
         self.file.write_text(text())
-        for tag in ("v1.4.0", "compiler-core-v1.4.0", "1.4.0"):
-            self.output.write_text("earlier=1\n")
-            self.assertEqual(self.run_command("notes", tag)[0], 0)
-            earlier, first, *lines, last = self.output.read_text().splitlines()
-            self.assertEqual(earlier, "earlier=1")
-            self.assertEqual(first, f"notes<<{last}")
-            self.assertEqual("\n".join(lines), "### Fixed\n\n- Refuse a negative amount.")
-
-    def test_a_missing_section_fails_the_workflow(self):
-        self.file.write_text(text())
-        status, printed = self.run_command("notes", "v9.9.9")
+        status, printed = self.run_command("release", "1.5.0")
         self.assertEqual(status, 1)
-        self.assertIn("::error::", printed)
-        self.assertIn("no section for 9.9.9", printed)
-
-    def test_the_shared_action_runs_the_command(self):
-        action = ROOT / ".github/actions/release-notes"
-        script = (action / "action.yml").read_text().split("      run: ")[1]
-        self.file.write_text(text())
-        environment = {
-            **os.environ,
-            "GITHUB_ACTION_PATH": str(action),
-            "GITHUB_OUTPUT": str(self.output),
-            "TAG": "client-v1.3.0",
-            "FILE": str(self.file),
-        }
-        subprocess.run(["bash", "-c", script], env=environment, check=True)
-        self.assertIn("### Added\n\n- Names.\n", self.output.read_text())
-
-    def test_a_tag_from_before_the_changelog_has_empty_notes(self):
-        self.assertEqual(self.run_command("notes", "v0.1.0")[0], 0)
-        self.assertRegex(self.output.read_text(), r"^notes<<(\S+)\n\1\n$")
+        self.assertIn("nothing under Unreleased", printed)
+        self.assertEqual(self.file.read_text(), text())
 
 
 if __name__ == "__main__":
