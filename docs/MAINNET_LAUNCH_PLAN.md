@@ -196,7 +196,7 @@ The draft names the foundation owner for every role. Decide before final genesis
   fees. It can hand the DEX over later with `change_owner`, which the new owner
   accepts. Prefer an account or contract that needs several people to approve.
 - how long voting tokens stay locked after a DAO member unlocks them. The draft
-  says three days. It applies to every DAO and can never be changed.
+  says three days. It applies to every DAO, and no function can change it.
 
 The DAO contracts have no owner, so nobody can fix or replace them later. Get an
 outside audit before final genesis, or leave them out until there is one.
@@ -207,10 +207,50 @@ recovery key has to restore access, so test that before launch.
 Run `python3 scripts/sync-product-contracts.py --check` in `xian-configs` to see
 whether genesis has the current contract sources.
 
+### What is hard or impossible to change later
+
+A state patch can rewrite most contract state and source. In the draft it needs
+every validator, so treat everything below as final and decide it before genesis.
+
+| Decision | Draft | Who can change it after launch |
+| --- | --- | --- |
+| Chain ID, genesis time, signature suites | `xian-mainnet-1`, strict accounts to be chosen | nobody, only a new chain |
+| Notice for an upgrade, last moment to cancel it | 10,000 and 1,000 blocks | nobody, the node refuses it even in a patch |
+| Block size | 8 MiB, from genesis and the node | a release that all validators install at once |
+| Approval threshold of `governance` | every validator (1/1) | a state patch, so again every validator |
+| Delay of a protocol upgrade | 1,209,600 blocks, 86,400 in an emergency | a state patch |
+| Names, sources and constants of the genesis contracts | as in the bundle | a state patch |
+| Supply and allocation | 111,111,111 XIAN, no function mints | a state patch |
+
+**Decide the approval threshold.** With 1/1, one lost key or one validator that is
+away blocks every state patch, protocol upgrade and cancellation until the others
+vote it out with `remove_member`. That vote needs 4/5 of the voting power, which with
+four equal validators or fewer means all of them, the missing one included. Launch with
+at least five. The contract's own default for `governance` is 4/5 too. An emergency
+upgrade then still takes about a day, so rehearse what the validators do when a
+fault cannot wait that long: stop together, and restart on a fixed release.
+
+**Separate the roles.** One key (`7fa496ca...`) is the only validator, the owner of
+the foundation contract, the nameservice manager and the DEX owner. Give each role
+its own account and write down who holds it, where its recovery key is and who
+replaces the person.
+
+**Accounts outside the chain.** Losing one stops releases or lets a stranger publish
+them. Name two owners for each, turn on a second factor and test the recovery:
+
+- the GitHub organization. Deployments accept only images signed by its release
+  workflow, so a new organization needs a new trusted identity on every host
+- the TUF and SLH-DSA keys that approve a release for the hosts
+- the PyPI and npm publishers, and every store the wallets are published in
+- the signing key of the Android app. Without it, no update installs over the app
+- the domain, its DNS and the hosting of the sites and public endpoints
+
 ### Approvals
 
 Before final genesis, the launch owner must publish or accept:
 
+- the thresholds and delays of `governance`
+- the holder and the replacement of every role and external account
 - nameservice manager, price and opening, and the owner of the DEX
 - the audit of the DAO contracts, and the unlock period of voting tokens
 - final allocation file and generated `contracts_mainnet.json`
