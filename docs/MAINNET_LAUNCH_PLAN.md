@@ -128,7 +128,7 @@ claim of finite wall-clock settlement freshness after arbitrary suspension.
 ### Indexed reads
 
 Start BDS with an empty database initialized by the release node. Verify
-the schema against that release (currently version 10), genesis identity,
+the schema against that release (currently version 11), genesis identity,
 execution policy and native block continuity before opening indexed reads.
 Keep PostGraphile private. Table creation alone is insufficient.
 
