@@ -38,10 +38,57 @@ LOCAL_BUNDLE = "xian-configs/contracts/contracts_local.json"
 MAINNET_MANIFEST = "xian-configs/networks/mainnet/manifest.json"
 LOCAL_MANIFEST = "xian-configs/networks/local/manifest.json"
 STACK_ALERTS = "xian-stack/monitoring/prometheus/rules/shared-network.yml"
+NODE_CONFIG = f"{ABCI}/malachite-node/src/config.rs"
+NODE_BACKEND = f"{ABCI}/malachite-node/src/backend.rs"
+NETWORK_PARAMETERS = "xian-docs-web/reference/network-parameters.md"
+TX_LIFECYCLE = "xian-docs-web/concepts/transaction-lifecycle.md"
+NUMERIC = "xian-contracting/packages/xian-numeric/src/lib.rs"
+JS_NUMBERS = "xian-js/packages/types/src/contract-arguments/numbers.ts"
+VALID_CODE = "xian-docs-web/smart-contracts/valid-code.md"
+PY_CHI = "xian-py/src/xian_py/chi.py"
+JS_CHI = "xian-js/packages/client/src/chi.ts"
+# Settings a genesis bundle writes and the docs repeat, by their label in the docs.
+NETWORK_SETTINGS = {
+    "genesis_registration_fee": "Registration bond",
+    **{
+        field: f"`{field}`"
+        for field in (
+            "max_validators",
+            "rebalance_interval",
+            "activation_delay_epochs",
+            "unbonding_period_days",
+            "min_self_bond",
+            "min_total_bond",
+            "max_commission_bps",
+            "max_active_set_churn",
+            "min_bond_margin_bps",
+            "max_new_power_bps",
+            "duplicate_vote_slash_bps",
+        )
+    },
+    "min_upgrade_delay_blocks": "Protocol upgrade delay",
+    "emergency_upgrade_delay_blocks": "Emergency upgrade delay",
+    "price": "Price of a name per period",
+}
 
 
 def policy_row(field: str) -> tuple[str, str]:
     return (UPGRADING, rf"^\| `{field}` \| `([^`]+)` \|$")
+
+
+def network_settings() -> dict[str, tuple[tuple[str, str], ...]]:
+    """Each setting of both genesis bundles against its column in the docs table."""
+    return {
+        f"{network} {field}": (
+            (bundle, rf'^\s+"{field}": (\d+),?$'),
+            (NETWORK_PARAMETERS, rf"^\| {label} \| {skipped}([\d,]+)[^|]* \|"),
+        )
+        for field, label in NETWORK_SETTINGS.items()
+        for network, bundle, skipped in (
+            ("mainnet", MAINNET_BUNDLE, ""),
+            ("local", LOCAL_BUNDLE, r"[^|]+ \| "),
+        )
+    }
 
 
 GROUPS: dict[str, tuple[tuple[str, str], ...]] = {
@@ -286,6 +333,92 @@ GROUPS: dict[str, tuple[tuple[str, str], ...]] = {
         (f"{ABCI}/native-app/src/query/simulation/input/decode.rs", r"^const MAX_BYTES: usize = (.+);$"),
         (f"{ABCI}/native-app/README.md", r"The decoded limit is ([\d,]+) bytes"),
     ),
+    # Limits of the node that both applications and the docs repeat.
+    "transaction bytes": (
+        (NODE_CONFIG, r"^pub const MAX_TX_BYTES: usize = (.+);$"),
+        (f"{ABCI}/native-app/src/admission/queue.rs", r"^const MAX_TX_BYTES: usize = (.+);$"),
+        (f"{ABCI}/src/xian/node_defaults.py", r"^DEFAULT_MAX_TX_BYTES = (.+)$"),
+        (NETWORK_PARAMETERS, r"^\| Transaction size, at most \| (.+) \|$"),
+    ),
+    "block bytes": (
+        (NODE_CONFIG, r"^pub const MAX_BLOCK_BYTES: usize = (.+);$"),
+        (NETWORK_PARAMETERS, r"^\| Block size, at most \| (.+) \|$"),
+    ),
+    "block transactions": (
+        (f"{ABCI}/malachite-node/src/consensus.rs", r"^pub const MAX_BLOCK_TXS: usize = (.+);$"),
+        (NETWORK_PARAMETERS, r"^\| Transactions per block, at most \| (.+) \|$"),
+    ),
+    "pending transaction seconds": (
+        (NODE_BACKEND, r"^const MAX_PENDING_AGE: Duration = Duration::from_secs\((.+)\);$"),
+        (NETWORK_PARAMETERS, r"^\| Time a pending transaction waits, at most \| (\d+) seconds \|$"),
+    ),
+    "pending bytes of one sender": (
+        (NODE_BACKEND, r"^const SENDER_PENDING_BYTES: usize = (.+);$"),
+        (TX_LIFECYCLE, r"^(\d+ KiB) there\."),
+    ),
+    "contract source bytes": (
+        ("xian-contracting/packages/xian-compiler-core/src/limits.rs", r"^pub const MAX_SOURCE_BYTES: usize = (.+);$"),
+        ("xian-hub-web/contracting_hub/integrations/playground.py", r"^MAX_SOURCE_BYTES = (.+)$"),
+        ("xian-playground-web/src/lib/workspace/model.ts", r"^export const MAX_SOURCE_BYTES = (.+);$"),
+        (NETWORK_PARAMETERS, r"^\| Contract source, at most \| (.+) \|$"),
+        (VALID_CODE, r"submitted contract source may not exceed `(.+)` bytes"),
+    ),
+    "decimal places": (
+        (NUMERIC, r"^pub const DECIMAL_SCALE: usize = (.+);$"),
+        (f"{VM_CORE}/values.rs", r"^const DECIMAL_SCALE: u32 = (.+);$"),
+        (JS_NUMBERS, r"^export const DECIMAL_SCALE = (.+);$"),
+        (VALID_CODE, r"up to \d+ whole and (\d+) fractional digits"),
+    ),
+    "decimal whole digits": (
+        (NUMERIC, r"^pub const DECIMAL_INTEGER_DIGITS: usize = (.+);$"),
+        (JS_NUMBERS, r"^export const DECIMAL_INTEGER_DIGITS = (.+);$"),
+        (VALID_CODE, r"up to (\d+) whole and \d+ fractional digits"),
+    ),
+    "integer bits": (
+        (NUMERIC, r"^pub const INTEGER_BITS: u64 = (.+);$"),
+        ("xian-contracting/packages/xian-runtime-types/src/xian_runtime_types/numeric_wire.py", r"^MAX_INTEGER_BITS = (.+)$"),
+        (JS_NUMBERS, r"^export const INTEGER_BITS = (.+)n;$"),
+        (VALID_CODE, r"integer values have at most (\d+) magnitude bits"),
+    ),
+    # Chi the clients add to an estimate. Too little and a transaction fails.
+    "SDK chi limit": (
+        (FEE_POLICY, r"^DEFAULT_MAX_TX_CHI = (.+)$"),
+        (PY_CHI, r"^MAX_TX_CHI = (.+)$"),
+        (JS_CHI, r"^export const MAX_TX_CHI = (.+);$"),
+    ),
+    "SDK chi margin": (
+        (PY_CHI, r"^CHI_ESTIMATE_MARGIN = (.+)$"),
+        (JS_CHI, r"^export const CHI_ESTIMATE_MARGIN = (.+);$"),
+    ),
+    "SDK chi margin of a withdrawal": (
+        (PY_CHI, r"^WITHDRAWAL_CHI_MARGIN = (.+)$"),
+        (JS_CHI, r"^export const WITHDRAWAL_CHI_MARGIN = (.+);$"),
+        (CHI_CONCEPT, r"^\(`undelegate` or `unbond_self`\) gets (\d+) chi"),
+    ),
+    "SDK chi margin of a claimed withdrawal": (
+        (PY_CHI, r"^CLAIM_UNBOND_CHI_MARGIN = (.+)$"),
+        (JS_CHI, r"^export const CLAIM_UNBOND_CHI_MARGIN = (.+);$"),
+        (CHI_CONCEPT, r"claiming it \(`claim_unbond`\) (\d+),$"),
+    ),
+    "chi margin of a swap": (
+        ("xian-dex/web/src/lib/constants.ts", r"^export const SWAP_CHI_MARGIN = (.+);$"),
+        ("xian-dex-automation/src/xian_dex_automation/dex.py", r"^SWAP_CHI_MARGIN = (.+)$"),
+        ("xian-docs-web/tools/xian-dex-automation.md", r"adds the fixed (\d+)-chi swap margin$"),
+    ),
+    "extra chi without a warning": (
+        ("xian-wallet-browser/packages/wallet-core/src/approvals.ts", r"^const ACCEPTED_EXTRA_CHI = (.+);$"),
+        ("xian-wallet-mobile/src/lib/unused-chi.ts", r"^const ACCEPTED_EXTRA_CHI = (.+);$"),
+        ("xian-wallet-cli/src/xian_wallet_cli/presentation.py", r"^ACCEPTED_EXTRA_CHI = (.+)$"),
+    ),
+    "permit message tag": (
+        ("xian-configs/contracts/currency.s.py", r'^    message = "([^":]+):" \+ '),
+        ("xian-configs/contracts/token_factory.s.py", r"^    \" message = '([^':]+):' \+ "),
+        ("xian-xips/XSC002_account_permits/XSC002.py", r'^    message = "([^":]+):" \+ '),
+        ("xian-py/src/xian_py/permits.py", r'^XIAN_PERMIT_MESSAGE_TAG = "(.+)"$'),
+        ("xian-js/packages/client/src/permits.ts", r'^export const XIAN_PERMIT_MESSAGE_TAG = "(.+)";$'),
+        ("xian-docs-web/smart-contracts/standards/xsc-0002.md", r"^The signed message starts with `([^`:]+):`"),
+    ),
+    **network_settings(),
 }
 
 # Revision identifiers such as xvm-execution-21 and storage keys such as
@@ -293,6 +426,8 @@ GROUPS: dict[str, tuple[tuple[str, str], ...]] = {
 REVISION = re.compile(r"[a-z][a-z0-9_]*(?:-[a-z0-9]+)+|_?[a-z][a-z0-9_]*\.[a-z0-9_]+:?")
 # Rust spellings of the same integers; Rust `/` on integers truncates.
 RUST_TERMS = ((re.compile(r"i64::MAX(?: as u64)?"), f"({2**63 - 1})"),)
+# Sizes as the docs write them.
+SIZE_TERMS = ((re.compile(r"(\d+) KiB"), r"\1 * 1024"), (re.compile(r"(\d+) MiB"), r"\1 * 1024 * 1024"))
 OPERATORS = {
     ast.Add: operator.add,
     ast.Sub: operator.sub,
@@ -342,7 +477,7 @@ def value(text: str, names=_no_names) -> Value:
     text = text.strip()
     if REVISION.fullmatch(text):
         return text
-    for pattern, replacement in RUST_TERMS:
+    for pattern, replacement in (*RUST_TERMS, *SIZE_TERMS):
         text = pattern.sub(replacement, text)
     text = re.sub(r"(?<=\d),(?=\d{3})", "", text)
     text = re.sub(r"(?<![/])/(?![/])", "//", text)

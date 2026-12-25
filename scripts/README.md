@@ -39,7 +39,9 @@ Small checks and helpers for the whole workspace.
   repeated across repos and languages (voting power and member caps, fee
   ceilings and defaults, chi minimums, the nonce bound, the execution policy
   identifiers, the hybrid account wire tags and sizes, account proof and
-  signature costs, MatRiCT genesis pins, the simulation payload limit) has
+  signature costs, MatRiCT genesis pins, the simulation payload limit, the
+  size and number limits, the chi margins of the clients, and the settings of
+  both genesis bundles in the network parameters page) has
   one value in the contracts, Python and Rust node code, the VM, the SDKs
   and the reference docs. Integer expressions, byte and text literals and
   constant names defined in the same file are evaluated; move a definition

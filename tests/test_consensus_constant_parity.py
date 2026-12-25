@@ -65,6 +65,27 @@ class ConsensusConstantParityTests(unittest.TestCase):
         self.assertEqual(parity.value("_accounts.records:"), "_accounts.records:")
         self.assertEqual(parity.value("currency.balances"), "currency.balances")
 
+    def test_sizes_in_the_docs_compare_with_the_bytes_in_the_code(self):
+        self.assertEqual(parity.value("128 KiB"), parity.value("128 * 1024"))
+        self.assertEqual(parity.value("8 MiB"), parity.value("8 * 1024 * 1024"))
+
+    def test_each_network_compares_its_own_column_with_its_own_bundle(self):
+        groups = {k: v for k, v in parity.network_settings().items() if "max_validators" in k}
+        files = {
+            parity.MAINNET_BUNDLE: '        "max_validators": 13,\n',
+            parity.LOCAL_BUNDLE: '        "max_validators": 5,\n',
+            parity.NETWORK_PARAMETERS: "| `max_validators` | 13 | 5 |\n",
+        }
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            for path in files:
+                (root / path).parent.mkdir(parents=True, exist_ok=True)
+            self.assertEqual(parity.check(workspace(root, files), groups), [])
+            (root / parity.NETWORK_PARAMETERS).write_text("| `max_validators` | 13 | 6 |\n")
+            errors = parity.check(root, groups)
+        self.assertEqual(len(errors), 1)
+        self.assertIn("local max_validators differs", errors[0])
+
     def test_unsupported_expressions_are_not_evaluated(self):
         for text in ("__import__('os')", "MAX + 1", "2 ** 100000", '2 ** b"a"', 'b"a" + 1'):
             with self.assertRaises(ValueError, msg=text):
