@@ -410,6 +410,13 @@ GROUPS: dict[str, tuple[tuple[str, str], ...]] = {
         ("xian-wallet-mobile/src/lib/unused-chi.ts", r"^const ACCEPTED_EXTRA_CHI = (.+);$"),
         ("xian-wallet-cli/src/xian_wallet_cli/presentation.py", r"^ACCEPTED_EXTRA_CHI = (.+)$"),
     ),
+    # The sites load this package in the browser, and the docs tell readers to install it.
+    "WebAssembly compiler version": (
+        ("xian-js/package.json", r'^    "@xian-tech/compiler": "(.+)",$'),
+        ("xian-ide-web/package.json", r'^    "@xian-tech/compiler": "(.+)",$'),
+        ("xian-playground-web/package.json", r'^    "@xian-tech/compiler": "(.+)",$'),
+        ("xian-docs-web/tools/xian-js.md", r"^npm install --save-exact @xian-tech/compiler@(.+)$"),
+    ),
     "permit message tag": (
         ("xian-configs/contracts/currency.s.py", r'^    message = "([^":]+):" \+ '),
         ("xian-configs/contracts/token_factory.s.py", r"^    \" message = '([^':]+):' \+ "),
