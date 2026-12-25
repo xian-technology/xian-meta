@@ -269,7 +269,7 @@ GROUPS: dict[str, tuple[tuple[str, str], ...]] = {
     "MatRiCT pool suite": (
         (MATRICT_PY, r'^SUITE = "([^"]+)"$'),
         (f"{ABCI}/native-app/src/matrict.rs", r'^pub\(crate\) const SUITE: &str = "([^"]+)";$'),
-        ("xian-js/packages/client/src/matrict/rpc.ts", r'p\.suite !== "([^"]+)"'),
+        ("xian-js/packages/client/src/matrict/rpc.ts", r'p\.suite === "([^"]+)"'),
         ("xian-wallet-cli/src/xian_wallet_cli/matrict_history.py", r'^SUITE = "([^"]+)"$'),
     ),
     "MatRiCT pool source hash": (
