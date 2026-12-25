@@ -20,7 +20,14 @@ If no:
 
 - make that a deliberate conclusion, not a skipped step
 
-## 2. Validation
+## 2. Changelog
+
+If users of a package can notice the change, add an entry under `Unreleased` in
+its `CHANGELOG.md` in the same commit. The entries set the next version and
+become the release notes. [REPO_CONVENTIONS.md](REPO_CONVENTIONS.md#changelog)
+has the headings and rules.
+
+## 3. Validation
 
 Run the preferred local validation commands from the repo `AGENTS.md`.
 
@@ -30,7 +37,7 @@ Rules:
 - if multiple repos changed, validate each changed repo
 - if docs changed, build `xian-docs-web`
 
-## 3. Cross-Repo Review
+## 4. Cross-Repo Review
 
 Check whether the behavior change leaks across repo boundaries.
 

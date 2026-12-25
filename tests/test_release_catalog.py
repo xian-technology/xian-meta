@@ -2,17 +2,29 @@ import contextlib
 import importlib.util
 import io
 import json
+import sys
 import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import patch
 
 ROOT = Path(__file__).absolute().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
 SPEC = importlib.util.spec_from_file_location("catalog", ROOT / "scripts/check_release_catalog.py")
 catalog = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(catalog)
 
-WORKFLOW = 'on:\n  push:\n    tags:\n      - "{tag}"\njobs:\n  x:\n    run: gh release create\n'
+WORKFLOW = """on:
+  push:
+    tags:
+      - "{tag}"
+jobs:
+  x:
+    steps:
+      - uses: xian-technology/xian-meta/.github/actions/release-notes@abc
+      - run: gh release create
+"""
+CHANGELOG = "# Changelog\n\n## Unreleased\n"
 
 
 def unit(name, **fields):
@@ -51,6 +63,8 @@ class ReleaseCatalogTests(unittest.TestCase):
             f'[project]\nname = "xian-tech-{name}"\ndependencies = {json.dumps(dependencies)}\n',
         )
 
+        self.write(f"{name}/CHANGELOG.md", CHANGELOG)
+
     def errors(self):
         return catalog.check(self.root, self.data)
 
@@ -74,6 +88,24 @@ class ReleaseCatalogTests(unittest.TestCase):
         text = WORKFLOW.format(tag="v*").replace("gh release create", "true")
         self.write("sdk/.github/workflows/release.yml", text)
         self.assert_error("sdk: release.yml creates no GitHub release")
+
+    def test_a_workflow_that_ignores_the_changelog_is_an_error(self):
+        text = WORKFLOW.format(tag="v*").replace("actions/release-notes@", "actions/other@")
+        self.write("sdk/.github/workflows/release.yml", text)
+        self.assert_error("sdk: release.yml does not read its notes from the changelog")
+
+    def test_a_missing_changelog_is_an_error(self):
+        (self.root / "sdk/CHANGELOG.md").unlink()
+        self.assert_error("sdk: CHANGELOG.md is missing")
+
+    def test_a_malformed_changelog_is_an_error(self):
+        self.write("sdk/CHANGELOG.md", CHANGELOG + "\n### Improved\n\n- Speed.\n")
+        self.assert_error("sdk: CHANGELOG.md: Unreleased: Improved is none of")
+
+    def test_a_package_inside_a_repository_has_its_own_changelog(self):
+        self.write("sdk/client/pyproject.toml", '[project]\nname = "xian-tech-sdk"\n')
+        self.data["core"][0]["paths"] = ["client/"]
+        self.assert_error("sdk: client/CHANGELOG.md is missing")
 
     def test_a_wrong_project_name_is_an_error(self):
         self.data["core"][0]["pypi"]["project"] = "xian-tech-other"

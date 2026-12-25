@@ -7,8 +7,11 @@ import re
 import tomllib
 from pathlib import Path
 
+import changelog
+
 ROOT = Path(__file__).resolve().parents[1]
 TAG = re.compile(r"""^ +- ["']?([\w-]*v)\*["']?$""", re.MULTILINE)
+NOTES = "xian-meta/.github/actions/release-notes@"
 MANIFESTS = ("pyproject.toml", "package.json", "npm/package.json", "packages/*/package.json")
 
 
@@ -52,6 +55,20 @@ def workflow_errors(root: Path, unit: dict) -> list[str]:
         return [f"{unit['name']}: {unit['workflow']} does not publish {unit['tag_prefix']}* tags"]
     if "gh release create" not in text:
         return [f"{unit['name']}: {unit['workflow']} creates no GitHub release"]
+    if NOTES not in text:
+        return [f"{unit['name']}: {unit['workflow']} does not read its notes from the changelog"]
+    return []
+
+
+def changelog_errors(root: Path, unit: dict) -> list[str]:
+    name = changelog.location(unit.get("paths", ()))
+    path = root / unit["repo"] / name
+    if not path.is_file():
+        return [f"{unit['name']}: {name} is missing"]
+    try:
+        changelog.sections(path.read_text())
+    except changelog.ChangelogError as error:
+        return [f"{unit['name']}: {name}: {error}"]
     return []
 
 
@@ -100,6 +117,7 @@ def check(root: Path, data: dict) -> list[str]:
     present = [unit for unit in units(data) if (root / unit["repo"]).is_dir()]
     return [
         *(error for unit in present for error in workflow_errors(root, unit)),
+        *(error for unit in present for error in changelog_errors(root, unit)),
         *(error for unit in present for error in package_errors(root, unit)),
         *unlisted_workflows(root, data),
         *order_errors(root, data["core"]),

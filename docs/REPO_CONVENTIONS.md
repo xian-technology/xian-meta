@@ -60,6 +60,8 @@ Light-tier repos should have:
 - `AGENTS.md`
 - `LICENSE`
 
+Repos with releases also keep a [changelog](#changelog) for each package.
+
 Light-tier repos may add `docs/ARCHITECTURE.md` and `docs/BACKLOG.md` when
 their operational or security surface grows. Promote them to the full tier once
 those files become required for safe orientation.
@@ -106,8 +108,56 @@ instead of MIT. There is one exception:
 - `README.md`: public repo entrypoint
 - `LICENSE`: the repo's license (MIT unless the manifest records an exception)
 - `AGENTS.md`: fast AI/operator orientation for the repo
+- `CHANGELOG.md`: what changed for users in each release, and the next version
 - `docs/ARCHITECTURE.md`: major components, ownership, dependency direction
 - `docs/BACKLOG.md`: future work, open problems, follow-up items, and links to deeper notes
+
+## Changelog
+
+Every package and app in `release-units.json` has a `CHANGELOG.md`, at the repo
+root or in the first of its `paths`. It sets the next version, and its text
+becomes the GitHub release notes. Write the entry in the same commit as the
+change:
+
+```markdown
+# Changelog
+
+## Unreleased
+
+### Added
+
+- Names can be renewed from the wallet.
+
+### Fixed
+
+- A swap no longer runs out of chi when the pool is new.
+
+## 0.6.2 - 2026-12-24
+```
+
+The largest heading under `Unreleased` decides the version:
+
+| Heading | Use it for | Next version |
+| --- | --- | --- |
+| `Fixed` | a corrected fault, also in performance or security | patch |
+| `Changed` | other behavior, including anything all nodes must adopt together | minor |
+| `Added` | something new | minor |
+| `Breaking` | users have to change their code, data or setup | major, or minor before 1.0 |
+
+- Write for the people who use the package. Say what is different for them and
+  what they have to do, not which functions changed.
+- Leave out changes nobody outside the repo can notice, such as tests, CI,
+  READMEs and refactoring.
+- A release that only moves to newer Xian packages also needs an entry.
+- Releasing moves the entries below a heading with the version and the date.
+  `xian-stack` does that for the core packages. For an app, run
+  `python3 ../xian-meta/scripts/changelog.py release X.Y.Z` in its repo.
+- Never edit the section of a published version.
+
+`check_release_catalog.py` checks the format and that every release workflow
+reads its notes through `.github/actions/release-notes`. That action fails
+without a section for the tag, so a workflow calls it before it publishes
+anything.
 
 ## Progressive Disclosure
 
