@@ -15,6 +15,10 @@ Files:
 - `check_release_helper_parity.py`: checks that the SDK and linter release
   helpers remain byte-identical; edit both copies together until they use a
   shared published helper
+- `check_release_catalog.py`: compares `../release-units.json` with the packages,
+  dependencies and release workflows of the repos, so a new package or a release
+  workflow without a GitHub release cannot be missed. It names the checkouts it
+  could not find
 - `check_rust_toolchain_parity.py`: checks that every Rust toolchain pin in
   the `xian-contracting` workflows equals the Rust version of the xian-stack
   node image, so CI, release wheels and the node build use one compiler

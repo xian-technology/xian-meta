@@ -1,0 +1,300 @@
+{
+  "schema_version": 1,
+  "core": [
+    {
+      "name": "xian-accounts",
+      "repo": "xian-contracting",
+      "tag_prefix": "accounts-v",
+      "workflow": "release.yml",
+      "pypi": {
+        "project": "xian-tech-accounts",
+        "environment": "pypi-xian-accounts"
+      },
+      "paths": [
+        "packages/xian-accounts/"
+      ]
+    },
+    {
+      "name": "xian-runtime-types",
+      "repo": "xian-contracting",
+      "tag_prefix": "runtime-types-v",
+      "workflow": "release.yml",
+      "pypi": {
+        "project": "xian-tech-runtime-types",
+        "environment": "pypi-xian-runtime-types"
+      },
+      "paths": [
+        "packages/xian-runtime-types/"
+      ]
+    },
+    {
+      "name": "xian-compiler-core",
+      "repo": "xian-contracting",
+      "tag_prefix": "compiler-core-v",
+      "workflow": "release.yml",
+      "pypi": {
+        "project": "xian-tech-compiler-core",
+        "environment": "pypi-xian-compiler-core"
+      },
+      "npm": [
+        "@xian-tech/compiler"
+      ],
+      "paths": [
+        "packages/xian-compiler-core/",
+        "packages/xian-contract-abi/",
+        "packages/xian-numeric/"
+      ]
+    },
+    {
+      "name": "xian-vm-core",
+      "repo": "xian-contracting",
+      "tag_prefix": "vm-core-v",
+      "workflow": "release.yml",
+      "pypi": {
+        "project": "xian-tech-vm-core",
+        "environment": "pypi-xian-vm-core"
+      },
+      "paths": [
+        "packages/xian-vm-core/",
+        "packages/xian-contract-abi/",
+        "packages/xian-compiler-core/Cargo.toml",
+        "packages/xian-compiler-core/src/",
+        "packages/xian-compiler-core/patches/",
+        "packages/xian-fastpath-core/",
+        "packages/xian-numeric/",
+        "packages/xian-matrict/"
+      ],
+      "after": [
+        "xian-runtime-types"
+      ]
+    },
+    {
+      "name": "xian-contracting",
+      "repo": "xian-contracting",
+      "tag_prefix": "contracting-v",
+      "workflow": "release.yml",
+      "pypi": {
+        "project": "xian-tech-contracting",
+        "environment": "pypi-xian-contracting"
+      },
+      "after": [
+        "xian-runtime-types",
+        "xian-compiler-core",
+        "xian-vm-core"
+      ]
+    },
+    {
+      "name": "xian-py",
+      "repo": "xian-py",
+      "tag_prefix": "v",
+      "workflow": "release.yml",
+      "pypi": {
+        "project": "xian-tech-py",
+        "environment": "pypi"
+      },
+      "after": [
+        "xian-accounts",
+        "xian-runtime-types",
+        "xian-compiler-core"
+      ]
+    },
+    {
+      "name": "xian-abci",
+      "repo": "xian-abci",
+      "tag_prefix": "v",
+      "workflow": "release.yml",
+      "pypi": {
+        "project": "xian-tech-abci",
+        "environment": "pypi"
+      },
+      "after": [
+        "xian-accounts",
+        "xian-runtime-types",
+        "xian-vm-core",
+        "xian-contracting"
+      ]
+    },
+    {
+      "name": "xian-cli",
+      "repo": "xian-cli",
+      "tag_prefix": "v",
+      "workflow": "release.yml",
+      "pypi": {
+        "project": "xian-tech-cli",
+        "environment": "pypi"
+      },
+      "after": [
+        "xian-compiler-core",
+        "xian-py",
+        "xian-abci"
+      ]
+    },
+    {
+      "name": "xian-linter",
+      "repo": "xian-linter",
+      "tag_prefix": "v",
+      "workflow": "release.yml",
+      "pypi": {
+        "project": "xian-tech-linter",
+        "environment": "pypi"
+      }
+    },
+    {
+      "name": "xian-js",
+      "repo": "xian-js",
+      "tag_prefix": "v",
+      "workflow": "release.yml",
+      "npm": [
+        "@xian-tech/client",
+        "@xian-tech/dex",
+        "@xian-tech/provider",
+        "@xian-tech/types",
+        "@xian-tech/web-kit"
+      ],
+      "after": [
+        "xian-compiler-core"
+      ]
+    },
+    {
+      "name": "xian-wallet-browser",
+      "repo": "xian-wallet-browser",
+      "tag_prefix": "v",
+      "workflow": "release.yml",
+      "npm": [
+        "@xian-tech/wallet-core"
+      ],
+      "after": [
+        "xian-js"
+      ]
+    },
+    {
+      "name": "xian-stack",
+      "repo": "xian-stack",
+      "tag_prefix": "v",
+      "workflow": "release.yml",
+      "after": [
+        "xian-cli",
+        "xian-linter",
+        "xian-wallet-browser"
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "name": "xian-vm-wasm",
+      "repo": "xian-contracting",
+      "tag_prefix": "vm-wasm-v",
+      "workflow": "release.yml",
+      "npm": [
+        "@xian-tech/vm"
+      ],
+      "paths": [
+        "packages/xian-vm-core/",
+        "packages/xian-contract-abi/",
+        "packages/xian-compiler-core/Cargo.toml",
+        "packages/xian-compiler-core/src/",
+        "packages/xian-compiler-core/patches/",
+        "packages/xian-fastpath-core/",
+        "packages/xian-numeric/",
+        "packages/xian-matrict/"
+      ],
+      "after": [
+        "xian-vm-core"
+      ]
+    },
+    {
+      "name": "xian-wallet-cli",
+      "repo": "xian-wallet-cli",
+      "tag_prefix": "v",
+      "workflow": "release.yml",
+      "pypi": {
+        "project": "xian-tech-wallet-cli",
+        "environment": "pypi"
+      }
+    },
+    {
+      "name": "xian-wallet-mobile",
+      "repo": "xian-wallet-mobile",
+      "tag_prefix": "v",
+      "workflow": "release.yml",
+      "after": [
+        "xian-js"
+      ]
+    },
+    {
+      "name": "xian-hub-web",
+      "repo": "xian-hub-web",
+      "tag_prefix": "v",
+      "workflow": "release.yml"
+    },
+    {
+      "name": "xian-mcp-server",
+      "repo": "xian-mcp-server",
+      "tag_prefix": "v",
+      "workflow": "release.yml"
+    },
+    {
+      "name": "xian-dex",
+      "repo": "xian-dex",
+      "tag_prefix": "v",
+      "workflow": "release.yml",
+      "after": [
+        "xian-js"
+      ]
+    },
+    {
+      "name": "xian-bridge",
+      "repo": "xian-bridge",
+      "tag_prefix": "v",
+      "workflow": "release.yml"
+    },
+    {
+      "name": "xian-tg-bot",
+      "repo": "xian-tg-bot",
+      "tag_prefix": "v",
+      "workflow": "release.yml"
+    },
+    {
+      "name": "xian-nft-client",
+      "repo": "xian-nft",
+      "tag_prefix": "client-v",
+      "workflow": "release-client.yml",
+      "pypi": {
+        "project": "xian-tech-nft",
+        "environment": "pypi"
+      },
+      "paths": [
+        "client/"
+      ]
+    },
+    {
+      "name": "xian-dex-automation",
+      "repo": "xian-dex-automation",
+      "tag_prefix": "v",
+      "workflow": "release.yml",
+      "after": [
+        "xian-stack"
+      ]
+    },
+    {
+      "name": "xian-deploy",
+      "repo": "xian-deploy",
+      "tag_prefix": "v",
+      "workflow": "release.yml",
+      "after": [
+        "xian-stack"
+      ]
+    }
+  ],
+  "consumers": [
+    "xian-contracts",
+    "xian-dao",
+    "xian-governance-web",
+    "xian-ide-web",
+    "xian-nft",
+    "xian-playground-web",
+    "xian-stable-protocol",
+    "xian-technology-web",
+    "xian-xips"
+  ]
+}

@@ -129,6 +129,48 @@ jobs:
           ref: main
           path: xian-wallet-cli
 
+      - name: Checkout xian-dex
+        uses: actions/checkout@v7
+        with:
+          repository: ${{ github.repository_owner }}/xian-dex
+          ref: main
+          path: xian-dex
+
+      - name: Checkout xian-dex-automation
+        uses: actions/checkout@v7
+        with:
+          repository: ${{ github.repository_owner }}/xian-dex-automation
+          ref: main
+          path: xian-dex-automation
+
+      - name: Checkout xian-hub-web
+        uses: actions/checkout@v7
+        with:
+          repository: ${{ github.repository_owner }}/xian-hub-web
+          ref: main
+          path: xian-hub-web
+
+      - name: Checkout xian-mcp-server
+        uses: actions/checkout@v7
+        with:
+          repository: ${{ github.repository_owner }}/xian-mcp-server
+          ref: main
+          path: xian-mcp-server
+
+      - name: Checkout xian-nft
+        uses: actions/checkout@v7
+        with:
+          repository: ${{ github.repository_owner }}/xian-nft
+          ref: main
+          path: xian-nft
+
+      - name: Checkout xian-tg-bot
+        uses: actions/checkout@v7
+        with:
+          repository: ${{ github.repository_owner }}/xian-tg-bot
+          ref: main
+          path: xian-tg-bot
+
       - name: Set up Python 3.14
         uses: actions/setup-python@v6
         with:
@@ -141,6 +183,7 @@ jobs:
           python ./scripts/bootstrap_workspace.py --workspace-root .. --dry-run
           python ./scripts/check_repo_conventions.py --workspace-root .. --allow-missing xian-bridge
           python ./scripts/check_python_except_compat.py --workspace-root ..
+          python ./scripts/check_release_catalog.py --workspace-root ..
           python ./scripts/check_release_helper_parity.py --workspace-root ..
           python ./scripts/check_rust_toolchain_parity.py --workspace-root ..
           python ./scripts/check_consensus_constant_parity.py --workspace-root ..
