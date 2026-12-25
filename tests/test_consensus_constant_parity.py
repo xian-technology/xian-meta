@@ -62,6 +62,7 @@ class ConsensusConstantParityTests(unittest.TestCase):
         self.assertEqual(parity.value("10 ** 61 - 1"), 10**61 - 1)
         self.assertEqual(parity.value("2 ** 512"), 2**512)
         self.assertEqual(parity.value("rev-3"), "rev-3")
+        self.assertEqual(parity.value("0.3.2"), "0.3.2")
         self.assertEqual(parity.value("_accounts.records:"), "_accounts.records:")
         self.assertEqual(parity.value("currency.balances"), "currency.balances")
 

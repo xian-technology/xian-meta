@@ -428,9 +428,9 @@ GROUPS: dict[str, tuple[tuple[str, str], ...]] = {
     **network_settings(),
 }
 
-# Revision identifiers such as xvm-execution-21 and storage keys such as
-# _accounts.records: are compared as text.
-REVISION = re.compile(r"[a-z][a-z0-9_]*(?:-[a-z0-9]+)+|_?[a-z][a-z0-9_]*\.[a-z0-9_]+:?")
+# Revision identifiers such as xvm-execution-21, storage keys such as
+# _accounts.records: and package versions are compared as text.
+REVISION = re.compile(r"\d+\.\d+\.\d+|[a-z][a-z0-9_]*(?:-[a-z0-9]+)+|_?[a-z][a-z0-9_]*\.[a-z0-9_]+:?")
 # Rust spellings of the same integers; Rust `/` on integers truncates.
 RUST_TERMS = ((re.compile(r"i64::MAX(?: as u64)?"), f"({2**63 - 1})"),)
 # Sizes as the docs write them.
