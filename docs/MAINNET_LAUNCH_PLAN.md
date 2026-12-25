@@ -189,7 +189,7 @@ Trading pools need real tokens and open after launch.
 The draft names the foundation owner for every role. Decide before final genesis:
 
 - who manages the nameservice and receives its payments. The manager can hand
-  the role over later.
+  the role over later with `set_manager`, which the new manager accepts.
 - the price of a name, and whether registration is open at launch. The draft
   keeps it closed until the manager opens it.
 - who owns the DEX. This account registers LP tokens and receives the protocol
