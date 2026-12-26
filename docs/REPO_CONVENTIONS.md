@@ -342,6 +342,30 @@ a published package, a contract, an example app or a deployment role is a guide
 of its own: it keeps the sections its readers need, and follows the writing
 rules above.
 
+## Numbers In User Interfaces
+
+Inside, a decimal always has a point: in contract arguments, API requests,
+storage and logs. What people see and type follows the language of the
+interface, not that of their browser or phone.
+
+All interfaces are English today, so:
+
+- Show a point for decimals and a comma between thousands. Name the language
+  (`toLocaleString("en-US")`); without it a German browser writes 1,234 as
+  "1.234".
+- Turn a comma typed into a decimal field into a point at once. Many phone
+  keyboards for numbers have only a comma. Web pages call
+  `typeCommasAsPoints(document)` of `@xian-tech/client` and mark the field with
+  `inputmode="decimal"`, or with `data-decimal` when it can be negative, because
+  that keyboard has no minus on an iPhone. Do not use `type="number"` for
+  decimals: it follows the browser's language.
+- Refuse a comma that was pasted, with the text of `NO_COMMAS`. Never convert it:
+  "1,000" can mean a thousand.
+
+An interface that gets a second language has to switch three things together:
+what it shows, what it accepts while typing, and what it refuses when pasted. In
+German "1.000" is a thousand and "1,5" is one and a half.
+
 ## Naming Guidance
 
 Use stable names for recurring note types:
