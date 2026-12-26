@@ -198,8 +198,9 @@ The draft names the foundation owner for every role. Decide before final genesis
 - how long voting tokens stay locked after a DAO member unlocks them. The draft
   says three days. It applies to every DAO, and no function can change it.
 
-The DAO contracts have no owner, so nobody can fix or replace them later. Get an
-outside audit before final genesis, or leave them out until there is one.
+The DAO contracts have no owner. Only a state patch that the validators approve can
+fix or replace them later. Get an outside audit before final genesis, or leave them
+out until there is one.
 
 Only the current holder can hand a role over. If its key is lost, the account's
 recovery key has to restore access, so test that before launch.
