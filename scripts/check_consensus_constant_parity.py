@@ -400,6 +400,12 @@ GROUPS: dict[str, tuple[tuple[str, str], ...]] = {
         (JS_CHI, r"^export const CLAIM_UNBOND_CHI_MARGIN = (.+);$"),
         (CHI_CONCEPT, r"claiming it \(`claim_unbond`\) (\d+),$"),
     ),
+    "chi margin of a DAO call": (
+        (PY_CHI, r"^DAO_CHI_MARGIN = (.+)$"),
+        (JS_CHI, r"^export const DAO_CHI_MARGIN = (.+);$"),
+        ("xian-dao/web/src/lib/send.ts", r"^export const CHI_MARGIN = (.+);$"),
+        (CHI_CONCEPT, r"^get (\d+), because a vote can turn the result"),
+    ),
     "chi margin of a swap": (
         ("xian-dex/web/src/lib/constants.ts", r"^export const SWAP_CHI_MARGIN = (.+);$"),
         ("xian-dex-automation/src/xian_dex_automation/dex.py", r"^SWAP_CHI_MARGIN = (.+)$"),
