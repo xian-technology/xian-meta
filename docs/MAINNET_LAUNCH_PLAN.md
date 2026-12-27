@@ -213,17 +213,20 @@ that the draft once gave to `team_lock`, a name without a contract. They now bel
 to the genesis contract `dao`, which holds 99,999,999.90 XIAN, or 90% of the supply.
 
 Only validators can spend from `dao`, with a `dao_payout` vote. The vote needs 4/5 of the
-voting power and pays in the same transaction, without a waiting period. So four
-of five equal validators can move the whole treasury at once. Consider this
-when you choose the first validators.
+voting power. The owner decided on 27 December 2026 that every payout then waits seven
+days. Until it has run, the validators of that vote can cancel it with as much power
+as rejecting it would have taken, which is two of five equal validators. So four stolen
+keys can't empty the treasury before somebody can react, if somebody watches: check for
+waiting payouts every day (`TreasuryPayout` events). A state patch can
+still change the balance without this wait, but every operator has to install its file.
 
 To hand a part to a separate DAO later:
 
 1. Create the DAO with `con_dao_factory` and check its members and rules on the chain.
 2. A validator proposes `dao_payout` with
    `{"contract_name": "currency", "amount": ..., "to": "con_<name of the DAO>"}`.
-   Start with a small amount. The vote does not check whether the recipient exists:
-   XIAN sent to a wrong name is lost, or belongs to whoever deploys that name.
+   Start with a small amount. After seven days, anyone calls `dao.pay`.
+   The vote does not check whether the recipient exists: XIAN sent to a wrong name is lost, or belongs to whoever deploys that name.
 3. The other validators check amount and recipient, and vote.
 4. Let the DAO pay something out before you send the rest. From then on, its members
    decide, and validators can no longer stop a payment by vote.
