@@ -50,7 +50,8 @@ Name for the launch:
 1. five operators. Each makes an account with a recovery key and an ML-DSA-65
    consensus key on its own device, and sends only the public parts
 2. three foundation members, with an account each. Three people, three devices: two
-   stolen keys can spend everything at once, with no waiting time
+   stolen keys can spend everything at once, with no waiting time. Tell them to vote against what
+   they don't want: one vote for and one abstention pass after seven days
 3. who manages the nameservice and who owns the DEX. `con_foundation` can be both
 
 Put these into a file for `xian-configs/scripts/launch_people.py`. It fills every
