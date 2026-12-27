@@ -119,6 +119,11 @@ Fill in before final genesis:
   The snapshot tool writes this list. No address may have a record and be listed.
 - `genesis_consensus_keys`: one ML-DSA-65 key for every operator.
 
+The entry for this network in the browser and mobile wallets must say
+`strictAccounts: true` next to its chain ID. Without it, a new wallet whose very
+first node lies shows an address that nobody can use on this network, until an honest
+node answers.
+
 `scripts/validate-manifests.py` refuses a final genesis without the policy, with a
 missing or malformed record, or with Ed25519 validators. It cannot check that
 somebody holds the keys of a record, so have every holder sign a transaction
