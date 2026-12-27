@@ -107,6 +107,12 @@ jobs:
           npm run typecheck
           npm test -- src/lib/__tests__/wallet-controller.test.ts
 
+      - name: Set up Python 3.14
+        if: ${{ !cancelled() && github.event_name != 'pull_request' }}
+        uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: "3.14"
+
       - name: Refuse pins older than the last release
         if: ${{ !cancelled() && github.event_name != 'pull_request' }}
-        run: python3 xian-meta/scripts/check_smoke_pins.py xian-js ${{ matrix.repo }}
+        run: python xian-meta/scripts/check_smoke_pins.py xian-js ${{ matrix.repo }}
