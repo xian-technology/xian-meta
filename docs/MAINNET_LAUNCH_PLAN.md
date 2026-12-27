@@ -39,6 +39,14 @@ the rendered currency balances and supply. No delegations carry over, so
 each operator needs at least 500,000 XIAN of self stake at genesis. The
 draft has no such funding and fails the final launch check.
 
+`genesis_powers`, `genesis_reward_keys`, `genesis_self_bonds` and
+`genesis_consensus_keys` each need an entry for every operator, and
+`account_registry` a public record for every operator, reward account, role and
+funded account. To rehearse this, copy `xian-configs` and use throwaway keys
+there: the draft's only validator is a real account, so nobody else can start it.
+Set the manifest status to `final` in the copy, so that
+`scripts/validate-manifests.py` applies the checks of a real launch.
+
 A later switch to
 `auto_top_n`/`hybrid` (one `update_policy` vote, only with a full bonded set)
 ranks validators by `self_bond + total_delegated` and admits newcomers within
