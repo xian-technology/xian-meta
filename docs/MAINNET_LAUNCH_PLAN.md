@@ -63,16 +63,21 @@ The ordinary local and draft mainnet bundles omit the private pool and its genes
 
 The owner decided on 27 December 2026 that the public network is strict from its first
 block. Every account signs with Ed25519 and ML-DSA-65 (account policy v2), and
-every validator votes with an ML-DSA-65 key. No vote can relax this later.
+every validator votes with an ML-DSA-65 key. No vote can relax this later. The one
+exception is fixed in genesis: a listed old address may use its Ed25519 key once,
+to register its new keys.
 
 Fill in before final genesis:
 
-- `account_registry.policy`: `{"version": 2, "transition_chi": 4096}`. The second
-  number is the chi price of registering an account, and the largest registration
+- `account_registry.policy`: `{"version": 2, "transition_chi": 4096}`, with
+  `"enrollment_open": true` if genesis lists addresses of the old network (see
+  [Balance-only cutover](#balance-only-cutover)). `transition_chi` is the chi price of registering an account, and the largest registration
   is about 44 KB. At 500 chi per XIAN a new user pays 8.192 XIAN once.
 - `account_registry.records`: one public record for every operator, reward account,
-  role and funded account. Each holder creates it on their own device and sends only
-  the public part.
+  role and funded account that is not on the list below. Each holder creates it on their
+  own device and sends only the public part.
+- `account_registry.legacy`: the old addresses that may register their keys once.
+  The snapshot tool writes this list. No address may have a record and be listed.
 - `genesis_consensus_keys`: one ML-DSA-65 key for every operator.
 
 `scripts/validate-manifests.py` refuses a final genesis without the policy, with a
@@ -193,11 +198,89 @@ each holder against the generated state, including any approved address
 mapping, and rehearse a spend under the strict account policy. A registry entry
 alone does not demonstrate control by the intended recipient.
 
-Check the union of XIAN and USDC recipients. The node's strict genesis
-custody check scans native currency balances. A USDC-only holder can pass
-that check without a registry entry. Verify each such holder's authority
-separately and rehearse how they obtain enough XIAN for their first paid
-transaction. Account for any fee funding in the approved XIAN totals.
+#### Rules for the old balances
+
+The owner decided on 27 December 2026 that old addresses stay valid. Genesis lists them,
+and each holder registers new keys once, signed with the old key. The rules:
+
+| Old balance | Genesis |
+| --- | --- |
+| 10 XIAN or more | the same balance, and the address is listed |
+| less than 10 XIAN, at least 1 USDC | exactly 10 XIAN, and the address is listed |
+| less than 10 XIAN and less than 1 USDC | no balance, no USDC, not listed |
+
+Everything comes out of the share of `dao`, so the supply stays 111,111,111 XIAN, and what
+small addresses lose stays there. The upgrade costs 8.192 XIAN at 500 chi per XIAN. If the
+chi rate or `transition_chi` changes, check that 10 XIAN still covers it. The tool
+refuses a minimum that does not.
+
+Tell the holders these rules, the time of the snapshot and the window of one year
+**before the snapshot is final**. They can still collect small amounts on one address,
+and withdraw from exchanges, pools and contracts. The page for them is
+`xian-docs-web/concepts/move-old-xian.md`.
+
+#### Take the snapshot
+
+1. Stop the old bridge and finish its open transfers.
+2. Take the final snapshot at a finalized height and record the hashes and totals from two
+   independent nodes.
+3. Check the bridge. Its own Xian address must be in the snapshot, with at least as much
+   XIAN as wrapped XIAN exists on Solana.
+4. Check on Solana that the USDC balance of the bridge's wallet covers all USDC recorded on the
+   old network. Repeat this check right before genesis.
+5. Run `xian-configs/scripts/cutover_allocations.py` with the snapshot, the public
+   records, `--bridge-address` and `--wrapped-supply`. It makes the
+   allocations, the list, the USDC balances and a report.
+6. Read the report. `not_carried` names contracts and addresses nobody can sign for, and
+   `ignored` counts the small ones. Let a second person repeat the run: the same inputs give the same bytes.
+7. Copy the first two files into `contracts/`, run `scripts/sync-mainnet-allocations.py`
+   and `scripts/validate-manifests.py`.
+
+Rehearse the whole path with the final files and throwaway old keys: upgrade, spend, restart,
+replica from a snapshot, closing.
+
+#### Close the upgrade after one year
+
+The owner decided on 27 December 2026 that the upgrade stays open for one year after
+launch. Fill in at launch:
+
+- opens: genesis, on `<date>`
+- the validators vote on the closing on: `<date + 1 year>`
+
+The node never closes it on its own. Every validator installs this state patch in
+`config/state-patches/`, and governance approves its hash:
+
+```json
+{
+  "version": 1,
+  "patch_id": "close-upgrade",
+  "chain_id": "xian-mainnet-1",
+  "activation_height": 0,
+  "changes": [
+    {
+      "key": "_accounts.policy",
+      "value": {"version": 2, "transition_chi": 4096, "enrollment_open": false}
+    }
+  ]
+}
+```
+
+Set the height, and take `transition_chi` from the chain. No patch can open the upgrade
+again or remove the field. Balances stay at their addresses, visible, but their holders can't
+move them any more. Until the closing, somebody who breaks Ed25519 could take over listed
+addresses that have not upgraded. If that becomes real, the validators
+can close early with an emergency patch.
+
+#### Still open
+
+| Question | What it needs |
+| --- | --- |
+| What happens to unclaimed funds | The validators decide after the closing. Until then the funds don't move. Moving them needs another state patch. |
+| Balances of contracts on the old network (`not_carried`) | For each contract: who the funds belong to, and proof. They stay with `dao` until the owner decides. |
+| USDC on the new network | Which contract, who holds the backing and who may mint. `usdc_balances.json` is ready, but nothing pays it. Holders have to know this before the snapshot. |
+
+A USDC-only holder can pass the node's custody check without a record or a listing,
+because that check scans XIAN balances. The tool lists them, so use its output unchanged.
 
 The draft allocation format covers XIAN only. Before funding USDC, approve
 the token contract, backing and redemption path. Strict Xian-origin bridge
@@ -272,6 +355,7 @@ every validator, so treat everything below as final and decide it before genesis
 | --- | --- | --- |
 | Chain ID, genesis time | `xian-mainnet-1` | nobody, only a new chain |
 | Signatures | strict: Ed25519 and ML-DSA-65 for accounts, ML-DSA-65 for validators | nobody, only a new chain |
+| Which old addresses can upgrade | the list in genesis | nobody. A state patch can close the upgrade for all, never open it again |
 | Price of registering an account | 4,096 chi, or 8.192 XIAN at 500 chi per XIAN | a vote on `chi_cost` changes the XIAN price; a state patch changes the chi number |
 | Notice for an upgrade, last moment to cancel it | 10,000 and 1,000 blocks | nobody, the node refuses it even in a patch |
 | Block size | 8 MiB, from genesis and the node | a release that all validators install at once |
@@ -327,6 +411,8 @@ Before final genesis, the launch owner must publish or accept:
 - operator onboarding runbook and dry-run schedule
 - the public record of every genesis account, confirmed by its holder, and
   `transition_chi`
+- the snapshot, its report, both checks of the bridge, and the date on which the validators
+  vote to close the upgrade
 - rehearsal results for both disabled legacy verification paths
 
 ## Rehearsal Order

@@ -271,7 +271,11 @@ GROUPS: dict[str, tuple[tuple[str, str], ...]] = {
     "account record key prefix": (
         (f"{VM_CORE}/account_policy.rs", r'^    format!\("(_accounts\.records:)\{owner\}"\)$'),
         (f"{ABCI}/src/xian/account_registry.py", r'^RECORD_PREFIX = "([^"]+)"$'),
-        (f"{ABCI}/native-app/src/genesis/policy.rs", r'^\s+\.strip_prefix\("(_accounts\.[a-z]+:)"\)$'),
+        (f"{ABCI}/native-app/src/genesis/policy.rs", r'strip_prefix\("(_accounts\.records:)"\)'),
+    ),
+    "listed old account key prefix": (
+        (f"{ABCI}/src/xian/account_registry.py", r"^LEGACY_PREFIX = (.+)$"),
+        (NATIVE_AUTHORITY, r"^pub(?:\(crate\))? const LEGACY_PREFIX: &str = (.+);$"),
     ),
     # Hybrid account wire (ACCOUNT_REGISTRY_PROTOCOL.md): signers, both admissions and the VM.
     "account authorization frame tag": (

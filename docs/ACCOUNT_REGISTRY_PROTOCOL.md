@@ -72,7 +72,7 @@ chain, operation, fee limit, nonce and sender.
 | Operation | Current authority and additional conditions |
 | --- | --- |
 | `create` | No prior record, epoch zero, matching derived sender. The two new roles sign the payload. The `signature` field carries the `new_active` proof, and `recovery_proof` carries the other. |
-| `enroll` | No prior record, v1 enrollment open, legacy Ed25519 signature over the enrollment transcript, epoch zero and both possession proofs. |
+| `enroll` | No prior record, enrollment open, legacy Ed25519 signature over the enrollment transcript, epoch zero and both possession proofs. Under v2 also an address that genesis lists. |
 | `rotate` | The current recovery pair signs the rotation payload as `authority`. Both replacement roles prove possession at the next epoch. |
 | `recover` | The current recovery pair signs the recovery payload as `authority`. Both replacement roles prove possession at the next epoch. |
 
