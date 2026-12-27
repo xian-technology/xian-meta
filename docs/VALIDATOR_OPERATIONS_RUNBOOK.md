@@ -48,11 +48,12 @@ material in the evidence bundle.
 
 ### Exit And Unbond
 
-- record registration bond, self-bond, delegation, and delegator ownership
+- record self-bond (the registration payment is part of it), locked bonus, delegation, and
+  delegator ownership
 - exercise `announce_leave()` without stopping an active validator early
 - exercise a rebalance during the leave delay
 - complete `leave()` after the on-chain deadline and confirm terminal `left`
-- confirm the registration-bond refund and every generated unbond record
+- confirm the unbond record of the whole own stake, and that a bonus in its first year went to `dao`
 - wait for a rehearsal unlock and claim operator and delegator unbonds
 
 ### Jail, Evidence, And Slashing

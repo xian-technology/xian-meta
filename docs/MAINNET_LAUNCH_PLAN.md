@@ -24,20 +24,56 @@ account authorities come from that genesis.
 - `contracts/mainnet_allocations.json`
 - `networks/mainnet/manifest.json`
 
-The draft is a single-validator rehearsal with `selection_mode = "manual"`.
-Governance adds validators with `add_member`, which requires
-`min_self_bond = 100000` and `min_total_bond = 500000` XIAN at admission.
+The draft names one validator, with `selection_mode = "manual"`. Governance adds
+others with `add_member`, which requires `min_self_bond = 100000` and
+`min_total_bond = 500000` XIAN at admission. A registration costs 100,000 XIAN, which
+stay staked as the first part of the own stake. A new validator therefore needs
+500,000 XIAN in total, its own or partly delegated, and a little more for fees.
 The 13-seat cap and equal weight of 10 apply during manual operation.
 Both floors continue until exit. A delegation withdrawal or penalty can
 demote an underfunded member. If the last member falls short, restore the
 bond or approve a funded replacement immediately.
 
-Before finalizing, remove `allow_unbonded_rehearsal`, specify
-`genesis_self_bonds` for every approved operator and move the exact sum
-from approved XIAN balances into the `validators` allocation. Reconcile
-the rendered currency balances and supply. No delegations carry over, so
-each operator needs at least 500,000 XIAN of self stake at genesis. The
-draft has no such funding and fails the final launch check.
+### First validators and foundation
+
+The owner decided on 27 December 2026 how the network starts:
+
+| Holder | XIAN at genesis | Rule |
+| --- | --- | --- |
+| up to five first validators | 500,000 each, as own stake in `validators` | a bonus, locked for 365 days. Who leaves or is voted out earlier loses it to `dao` |
+| `con_foundation` | 1,000,000 | three members, two of them approve every payment |
+| old addresses | their old balance | see [Rules for the old balances](#rules-for-the-old-balances) |
+| `dao` | the rest of 111,111,111 | votes of the validators |
+
+Name for the launch:
+
+1. five operators. Each makes an account with a recovery key and an ML-DSA-65
+   consensus key on its own device, and sends only the public parts
+2. three foundation members, with an account each. Three people, three devices: two
+   stolen keys can spend everything at once, with no waiting time
+3. who manages the nameservice and who owns the DEX. `con_foundation` can be both
+
+Put these into a file for `xian-configs/scripts/launch_people.py`. It fills every
+argument of the draft, the public records and the allocation:
+
+```json
+{
+  "operators": [{"account": "<64 hex>", "consensus_key": "<3,904 hex>"}],
+  "foundation_members": ["<64 hex>", "<64 hex>", "<64 hex>"],
+  "nameservice_manager": "con_foundation",
+  "dex_owner": "con_foundation"
+}
+```
+
+`reward_account` is an optional third field of an operator. The records go into a second
+file, by account.
+
+A bonus can't pay fees, and neither can the balance of `con_foundation`. Every operator
+and every member needs a few XIAN of its own for the first votes, for example from
+their old balance or as an amount in the allocation.
+
+To rehearse with throwaway accounts, run `scripts/launch_rehearsal.py` in `xian-stack`.
+It never changes the draft.
 
 `genesis_powers`, `genesis_reward_keys`, `genesis_self_bonds` and
 `genesis_consensus_keys` each need an entry for every operator, and
@@ -45,7 +81,7 @@ draft has no such funding and fails the final launch check.
 funded account. The network starts strict (see [Strict accounts](#strict-accounts)),
 but the draft has no `account_registry` yet, because only the real holders can
 supply their public records. To rehearse this, copy `xian-configs` and use throwaway keys
-there: the draft's only validator is a real account, so nobody else can start it.
+there: the draft's validator and members are placeholders that final validation refuses.
 Set the manifest status to `final` in the copy, so that
 `scripts/validate-manifests.py` applies the checks of a real launch.
 
@@ -219,22 +255,85 @@ Tell the holders these rules, the time of the snapshot and the window of one yea
 and withdraw from exchanges, pools and contracts. The page for them is
 `xian-docs-web/concepts/move-old-xian.md`.
 
-#### Take the snapshot
+#### Announce the last height
 
-1. Stop the old bridge and finish its open transfers.
-2. Take the final snapshot at a finalized height and record the hashes and totals from two
-   independent nodes.
-3. Check the bridge. Its own Xian address must be in the snapshot, with at least as much
-   XIAN as wrapped XIAN exists on Solana.
-4. Check on Solana that the USDC balance of the bridge's wallet covers all USDC recorded on the
-   old network. Repeat this check right before genesis.
-5. Run `xian-configs/scripts/cutover_allocations.py` with the snapshot, the public
+1. Publish these rules, the last height and its expected time, long enough before. Say
+   that everything on the old network after that height counts for nothing.
+2. Stop the old bridge. Finish all of its open transfers. An export doesn't show
+   which transfers are open, so check them in the bridge's own records.
+3. Compare wrapped XIAN on Solana with the XIAN of the bridge's Xian address, and
+   the USDC recorded on the old network with the USDC of the bridge's wallet. The first
+   must not exceed the second in either case.
+
+#### Export the old state
+
+Do this on two nodes that different people run. The commands are for a node of the
+`xian-abci` release with `src/xian/tools/export_state.py` and the data folder
+`~/.cometbft`. Below, `H` is the last height.
+
+1. Before the network reaches `H`, let the node refuse the block after it. Add two
+   lines at the start of `finalize_block` in `src/xian/methods/finalize_block.py`, then
+   restart the application and CometBFT:
+
+   ```python
+   if req.height > H:
+       raise RuntimeError("last height reached")
+   ```
+
+   The node then ends with the complete state after block `H`. Stopping by hand at
+   the right moment does not work: the node writes the height before the state.
+2. Wait until the log shows the error. Stop both processes, but no others:
+
+   ```bash
+   pm2 stop cometbft xian
+   ```
+
+3. Copy the state and work only on the copy. The tool looks for it in the home folder:
+
+   ```bash
+   mkdir -p ~/export/home/.cometbft
+   cp -a ~/.cometbft/xian ~/export/home/.cometbft/
+   cat ~/export/home/.cometbft/xian/__latest_block.json   # height must be H
+   HOME=~/export/home "$(which python)" src/xian/tools/export_state.py --output-path ~/export
+   sha256sum ~/export/exported_state.json
+   ```
+
+   Don't pass a key to the tool. The export needs no signature.
+4. Save block `H + 1` from any node that runs on. Its header names the state after
+   block `H`, so it proves the height of the export:
+
+   ```bash
+   curl -s "http://<node>:26657/block?height=<H + 1>" > next-block.json
+   ```
+
+5. Build the snapshot. The old name of the USDC contract is required:
+
+   ```bash
+   python scripts/old_chain_snapshot.py --export exported_state.json \
+     --next-block next-block.json --usdc-contract <name> --output-dir snapshot
+   ```
+
+6. Compare the two nodes. `snapshot.json` must be the same file, and `state_sha256` in
+   both reports the same value. The SHA-256 of the exports themselves can differ,
+   because the tool writes the nonces in the order in which it finds them. If the
+   state differs, find out why before you go on.
+
+#### Build the allocation
+
+1. Read `snapshot_report.json`. It lists the balances of contracts, the deposits that
+   went back to the old validators, active streams, negative balances and the
+   difference between the old supply and 111,111,111. Explain each of them.
+2. Run `xian-configs/scripts/cutover_allocations.py` with `snapshot.json`, the public
    records, `--bridge-address` and `--wrapped-supply`. It makes the
    allocations, the list, the USDC balances and a report.
-6. Read the report. `not_carried` names contracts and addresses nobody can sign for, and
-   `ignored` counts the small ones. Let a second person repeat the run: the same inputs give the same bytes.
-7. Copy the first two files into `contracts/`, run `scripts/sync-mainnet-allocations.py`
+3. Read the report. `not_carried` names contracts and addresses nobody can sign for, and
+   `ignored` counts the small ones. Let a second person repeat both tools: the same inputs
+   give the same bytes.
+4. Publish the snapshot, the allocations and the hashes. Give the holders time to check
+   their balance **before** genesis is final. Corrections need a new run, not an edit.
+5. Copy the first two files into `contracts/`, run `scripts/sync-mainnet-allocations.py`
    and `scripts/validate-manifests.py`.
+6. Right before genesis, compare the USDC of the bridge's wallet again.
 
 Rehearse the whole path with the final files and throwaway old keys: upgrade, spend, restart,
 replica from a snapshot, closing.
@@ -282,12 +381,24 @@ move them any more. Until the closing, somebody who breaks Ed25519 could take ov
 addresses that have not upgraded. If that becomes real, the validators
 can close early with an emergency patch.
 
+#### Balances of old contracts
+
+The owner decided on 27 December 2026: XIAN that is still in a pool or another contract at
+the last height goes to `dao`. Nobody calculates shares. The announcement must say so, so
+that people withdraw in time. `contracts` in the report names each contract with its
+amount. Somebody who was late can ask the validators, who can pay with a
+`dao_payout` vote.
+
+USDC in contracts can't go anywhere before the new network has a USDC contract. Proposal:
+when it exists and pays the holders in `usdc_balances.json`, pay the sum of the
+contracts to `dao` in the same step. `dao_payout` works for any token, so the validators
+can pay latecomers in USDC too.
+
 #### Still open
 
 | Question | What it needs |
 | --- | --- |
 | What happens to unclaimed funds | The validators decide after the closing. Until then the funds don't move. Moving them needs another state patch. |
-| Balances of contracts on the old network (`not_carried`) | For each contract: who the funds belong to, and proof. They stay with `dao` until the owner decides. |
 | USDC on the new network | Which contract, who holds the backing and who may mint. `usdc_balances.json` is ready, but nothing pays it. Holders have to know this before the snapshot. |
 
 A USDC-only holder can pass the node's custody check without a record or a listing,
@@ -300,11 +411,12 @@ deposit accounts and rehearse registration, sweep, burn, refund and pool
 replenishment. Verify redemption and reconcile supply with reserves before
 opening this route.
 
-### The treasury holds the former team share
+### The treasury
 
 The owner decided on 27 December 2026 that a DAO holds the 66,666,666.60 XIAN
 that the draft once gave to `team_lock`, a name without a contract. They now belong
-to the genesis contract `dao`, which holds 99,999,999.90 XIAN, or 90% of the supply.
+to the genesis contract `dao`, which also pays the first validators, the foundation and the
+old addresses. In the draft, without old addresses, it holds 109,611,111 XIAN.
 
 Only validators can spend from `dao`, with a `dao_payout` vote. The vote needs 4/5 of the
 voting power. The owner decided on 27 December 2026 that every payout then waits seven
@@ -313,6 +425,10 @@ as rejecting it would have taken, which is two of five equal validators. So four
 keys can't empty the treasury before somebody can react, if somebody watches: check for
 waiting payouts every day (`TreasuryPayout` events). A state patch can
 still change the balance without this wait, but every operator has to install its file.
+
+`con_foundation` runs the same contract as every DAO of `con_dao_factory`. To give it more
+than its first million, use the steps below from step 2 on. If the validators vote a fee
+share for the foundation (`reward_change`), it arrives at `con_foundation` in every block.
 
 To hand a part to a separate DAO later:
 
@@ -335,7 +451,7 @@ Genesis deploys `con_nameservice`, `con_pairs`, `con_dex`, `con_dex_helper`,
 contract under these names would own them, and the wallets rely on them.
 Trading pools need real tokens and open after launch.
 
-The draft names the foundation owner for every role. Decide before final genesis:
+The draft names a placeholder for both roles below. Decide before final genesis:
 
 - who manages the nameservice and receives its payments. The manager can hand
   the role over later with `set_manager`, which the new manager accepts.
@@ -385,10 +501,10 @@ at least five. The contract's own default for `governance` is 4/5 too. An emerge
 upgrade then still takes about a day, so rehearse what the validators do when a
 fault cannot wait that long: stop together, and restart on a fixed release.
 
-**Separate the roles.** One key (`7fa496ca...`) is the only validator, the owner of
-the foundation contract, the nameservice manager and the DEX owner. Give each role
-its own account and write down who holds it, where its recovery key is and who
-replaces the person.
+**Separate the roles.** Give each operator and each foundation member an account of its
+own, and write down who holds it, where its recovery key is and who replaces the person.
+Two foundation members can replace the third with one proposal, but only while
+both still have their keys.
 
 **Accounts outside the chain.** Losing one stops releases or lets a stranger publish
 them. Name two owners for each, turn on a second factor and test the recovery:
@@ -406,6 +522,7 @@ Before final genesis, the launch owner must publish or accept:
 
 - the thresholds and delays of `governance`
 - the holder and the replacement of every role and external account
+- the five operators and the three foundation members, with their public records
 - nameservice manager, price and opening, and the owner of the DEX
 - the unlock period of voting tokens
 - final allocation file and generated `contracts_mainnet.json`
@@ -422,7 +539,7 @@ Before final genesis, the launch owner must publish or accept:
 - operator onboarding runbook and dry-run schedule
 - the public record of every genesis account, confirmed by its holder, and
   `transition_chi`
-- the snapshot, its report, both checks of the bridge, and the date on which the validators
+- the last height of the old network, the snapshot, its report, both checks of the bridge, and the date on which the validators
   vote to close the upgrade
 - rehearsal results for both disabled legacy verification paths
 
