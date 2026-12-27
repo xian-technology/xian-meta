@@ -102,11 +102,12 @@ payment with their transcripts, wire bytes and transaction IDs.
 Transitions use the existing canonical ASCII-hex envelope with `_accounts` as
 the contract and `kwargs = {"record": <proposed public record>}`. A
 `new_active` and a `new_recovery` proof bind the proposed keys to the same
-chain, operation, fee limit, nonce and sender.
+chain, operation, fee limit, nonce and sender. The registration `create` of
+earlier releases is refused under both versions. A new account starts with an
+[opening](#openings).
 
 | Operation | Current authority and additional conditions |
 | --- | --- |
-| `create` | Only under v1; v2 accounts start with an [opening](#openings). No prior record, epoch zero, matching derived sender. The two new roles sign the payload. The `signature` field carries the `new_active` proof, and `recovery_proof` carries the other. |
 | `enroll` | No prior record, enrollment open, legacy Ed25519 signature over the enrollment transcript, epoch zero and both possession proofs. Under v2 also an address that genesis lists. |
 | `rotate` | The current recovery pair signs the rotation payload as `authority`. Both replacement roles prove possession at the next epoch. |
 | `recover` | The current recovery pair signs the recovery payload as `authority`. Both replacement roles prove possession at the next epoch. |
@@ -126,7 +127,7 @@ blocks. A second action from the transitioning sender in the same proposal is
 rejected. Proposal checks and replay reproduce the same authorization, nonce,
 fee, record and application root. Queries and caches confer no authority.
 
-Under `xian-account-authorization-3`, spends and account transitions share
+Under `xian-account-authorization-4`, spends and account transitions share
 one nonce sequence. The first nonce is between 0 and 1,023 inclusive.
 Each subsequent nonce advances by 1 to 1,024 from that sender's previous
 nonce in block order. Mempool admission uses only committed state.
