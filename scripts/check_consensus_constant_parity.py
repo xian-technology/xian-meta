@@ -286,6 +286,7 @@ GROUPS: dict[str, tuple[tuple[str, str], ...]] = {
     "account opening tag": (
         (COMPACT_ACCOUNT, r"^pub const OPENING_TAG: &\[u8\] = (.+);$"),
         (HYBRID, r"^OPENING_TAG = (.+)$"),
+        (JS_TRANSACTION, r"^const OPENING_TAG = utf8ToBytes\((.+)\);$"),
     ),
     "account authorization frame bytes": (
         (COMPACT_ACCOUNT, r"^pub const FRAME_BYTES: usize = (.+);$"),
