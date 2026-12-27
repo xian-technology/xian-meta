@@ -23,6 +23,12 @@ all assume the sibling layout.
 `workspace-repos.json` is the source of truth for the current repo list,
 convention tier, default clone policy, and explicit exemptions.
 
+Use Python 3.14 for development, automation and release jobs. Check
+`python3 --version` in the workspace before running helpers. With pyenv
+and a 3.14 interpreter installed, run `pyenv local 3.14` in the parent
+directory that holds the checkouts. In CI, select 3.14 before running
+Python helpers, including the sibling SHA report.
+
 To inspect or recreate the layout:
 
 ```bash

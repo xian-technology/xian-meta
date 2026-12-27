@@ -20,12 +20,18 @@ inputs:
 runs:
   using: composite
   steps:
+    - id: python
+      uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+      with:
+        python-version: "3.14"
+        update-environment: false
     - shell: bash
       env:
+        PYTHON: ${{ steps.python.outputs.python-path }}
         GH_TOKEN: ${{ github.token }}
         TAG: ${{ inputs.tag }}
         NAME: ${{ inputs.name }}
         RELEASE_NOTES: ${{ inputs.notes }}
         FILES: ${{ inputs.files }}
       # FILES is a list of patterns that the script expands and checks.
-      run: set -f; python3 "$GITHUB_ACTION_PATH/../../../scripts/release_steps.py" github "$TAG" "$NAME" $FILES
+      run: set -f; "$PYTHON" "$GITHUB_ACTION_PATH/../../../scripts/release_steps.py" github "$TAG" "$NAME" $FILES

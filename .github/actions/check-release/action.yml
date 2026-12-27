@@ -22,12 +22,18 @@ outputs:
 runs:
   using: composite
   steps:
+    - id: python
+      uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+      with:
+        python-version: "3.14"
+        update-environment: false
     - id: check
       shell: bash
       env:
+        PYTHON: ${{ steps.python.outputs.python-path }}
         GH_TOKEN: ${{ github.token }}
         TAG: ${{ inputs.tag }}
         FILE: ${{ inputs.file }}
         VERSIONS: ${{ inputs.versions }}
       # VERSIONS is a list, so it is not quoted.
-      run: python3 "$GITHUB_ACTION_PATH/../../../scripts/release_steps.py" check "$TAG" "$FILE" $VERSIONS
+      run: exec "$PYTHON" "$GITHUB_ACTION_PATH/../../../scripts/release_steps.py" check "$TAG" "$FILE" $VERSIONS

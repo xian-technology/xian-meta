@@ -97,7 +97,11 @@ class StepTests(unittest.TestCase):
     def run_action(self, name, **inputs):
         action = ROOT / ".github/actions" / name
         script = (action / "action.yml").read_text().split("      run: ")[1]
-        environment = {**self.environment, "GITHUB_ACTION_PATH": str(action), **inputs}
+        # A runner may have a different Python first on PATH.
+        runner = self.bin / "python3"
+        runner.write_text("#!/bin/sh\nexit 1\n")
+        runner.chmod(0o755)
+        environment = {**self.environment, "GITHUB_ACTION_PATH": str(action), "PYTHON": sys.executable, **inputs}
         subprocess.run(["bash", "-c", script], env=environment, check=True, capture_output=True)
 
 

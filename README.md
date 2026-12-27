@@ -35,7 +35,7 @@ flowchart LR
 
 ## Quick Start
 
-You need Python 3 and git. Clone this repo into an empty folder, then let it clone the
+You need Python 3.14 and git. Clone this repo into an empty folder, then let it clone the
 others beside it:
 
 ```bash

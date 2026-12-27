@@ -23,8 +23,8 @@ Small checks and helpers for the whole workspace.
 - `action_pins.py`: writes the commits in `../action-pins.json` into the workflows
   of all repos (`sync`), looks up newer ones (`update`) and is a CI check (`check`)
 - `release_steps.py`: the steps behind the shared release actions in
-  `../.github/actions`. It runs with the Python of the GitHub runner, so keep it
-  working on Python 3.12
+  `../.github/actions`. Each action selects Python 3.14 for the helper
+  and leaves the caller's interpreter selection in place
 - `protect_tags.py`: keeps the tags of the release repos from being moved or
   deleted on GitHub. It needs an administrator's `gh` login
 - `changelog.py`: dates the unreleased entries of a `CHANGELOG.md` for a release.
