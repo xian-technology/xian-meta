@@ -66,10 +66,15 @@ NETWORK_SETTINGS = {
             "duplicate_vote_slash_bps",
         )
     },
+    "proposal_expiry_days": "Proposal expiry",
+    "min_patch_delay_blocks": "State patch delay",
+    "emergency_patch_delay_blocks": "Emergency patch delay",
     "min_upgrade_delay_blocks": "Protocol upgrade delay",
     "emergency_upgrade_delay_blocks": "Emergency upgrade delay",
     "price": "Price of a name per period",
 }
+# The local bundle leaves these to the defaults of the contract.
+GOVERNANCE_DEFAULTS = {"proposal_expiry_days", "min_patch_delay_blocks", "emergency_patch_delay_blocks"}
 
 
 def policy_row(field: str) -> tuple[str, str]:
@@ -80,7 +85,9 @@ def network_settings() -> dict[str, tuple[tuple[str, str], ...]]:
     """Each setting of both genesis bundles against its column in the docs table."""
     return {
         f"{network} {field}": (
-            (bundle, rf'^\s+"{field}": (\d+),?$'),
+            (GOVERNANCE, rf"^\s+{field}: int = (.+),$")
+            if network == "local" and field in GOVERNANCE_DEFAULTS
+            else (bundle, rf'^\s+"{field}": (\d+),?$'),
             (NETWORK_PARAMETERS, rf"^\| {label} \| {skipped}([\d,]+)[^|]* \|"),
         )
         for field, label in NETWORK_SETTINGS.items()
@@ -128,6 +135,15 @@ GROUPS: dict[str, tuple[tuple[str, str], ...]] = {
         ("xian-configs/contracts/chi_cost.s.py", r"^def seed\(initial_rate: int = (.+)\):$"),
         (CHI_COSTS, r"^\| initial paid-mode conversion in canonical bundles \| (.+) chi per XIAN"),
     ),
+    "validators' tenths of a fee": (
+        ("xian-configs/contracts/rewards.s.py", r"^def seed\(initial_split: list = \[0\.(\d), 0, 0, "),
+        (MAINNET_BUNDLE, r'^\s+"initial_split": \[\s+\{\s+"__fixed__": "0\.(\d)"'),
+        (LOCAL_BUNDLE, r'^\s+"initial_split": \[\s+\{\s+"__fixed__": "0\.(\d)"'),
+        (NETWORK_PARAMETERS, r"^\| Fee split: validators, burn, foundation, developers \| (\d)0%, 0%, 0%, "),
+        ("xian-docs-web/concepts/xian-token.md", r"^  Work -->\|(\d)0%\| Validators"),
+        ("xian-docs-web/node/staking.md", r"^\| validators \| (\d)0% \|$"),
+        ("xian-technology-web/src/sections/Reasons.astro", r"<b>(\d)0%</b> validators"),
+    ),
     "VM per-transaction chi ceiling": (
         (f"{VM_CORE}/metering.rs", r"^pub const XIAN_VM_MAX_TRANSACTION_CHI: u64 = (.+);$"),
         (CHI_COSTS, r"never runs one V2 transaction past ([\d,]+) chi"),
@@ -135,6 +151,7 @@ GROUPS: dict[str, tuple[tuple[str, str], ...]] = {
     "nonce jump bound": (
         (f"{VM_CORE}/live_admission.rs", r"^const MAX_NONCE_JUMP: u64 = (.+);$"),
         ("xian-docs-web/reference/glossary.md", r"must increase by 1 through ([\d,]+) in block order"),
+        (NETWORK_PARAMETERS, r"^\| Largest nonce step \| (.+) \|$"),
     ),
     "execution revision": (
         (f"{VM_CORE}/lib.rs", r'^pub const XIAN_VM_EXECUTION_REVISION: &str = "([^"]+)";$'),
