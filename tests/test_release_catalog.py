@@ -2,6 +2,8 @@ import contextlib
 import importlib.util
 import io
 import json
+import shutil
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -101,6 +103,38 @@ class ReleaseCatalogTests(unittest.TestCase):
     def test_a_malformed_changelog_is_an_error(self):
         self.write("sdk/CHANGELOG.md", CHANGELOG + "\n### Improved\n\n- Speed.\n")
         self.assert_error("sdk: CHANGELOG.md: Unreleased: Improved is none of")
+
+    def publish(self, *tags):
+        """Give sdk an origin that has these tags. The checkout has none, as in the CI."""
+        origin = self.root / ".origins/sdk"
+        for arguments in (
+            ["init", "-q", str(origin)],
+            ["-C", str(origin), "-c", "user.name=x", "-c", "user.email=x@x", "commit"]
+            + ["-q", "--allow-empty", "-m", "x"],
+            *(["-C", str(origin), "tag", tag] for tag in tags),
+            ["init", "-q", str(self.root / "sdk")],
+            ["-C", str(self.root / "sdk"), "remote", "add", "origin", str(origin)],
+        ):
+            subprocess.run(["git", *arguments], check=True)
+
+    def test_an_entry_above_a_prepared_version_is_an_error(self):
+        entry = "\n### Fixed\n\n- Speed.\n"
+        prepared = "\n## 1.4.0 - 2026-12-26\n\n### Fixed\n\n- Size.\n"
+        self.publish("v1.3.0", "other-v1.4.0", "v1.4.0-beta.1")
+        self.write("sdk/CHANGELOG.md", CHANGELOG + entry + prepared)
+        self.assert_error("sdk: CHANGELOG.md: 1.4.0 is prepared, move the new entries into its")
+        self.write("sdk/CHANGELOG.md", CHANGELOG + prepared)
+        self.assertEqual(self.errors(), [])
+        self.write("sdk/CHANGELOG.md", CHANGELOG + entry)
+        self.assertEqual(self.errors(), [])
+
+    def test_an_entry_above_a_released_version_is_the_next_release(self):
+        self.publish("v1.4.0")
+        released = "\n### Fixed\n\n- Speed.\n\n## 1.4.0 - 2026-12-26\n\n### Fixed\n\n- Size.\n"
+        self.write("sdk/CHANGELOG.md", CHANGELOG + released)
+        self.assertEqual(self.errors(), [])
+        shutil.rmtree(self.root / ".origins")
+        self.assert_error("sdk: CHANGELOG.md: cannot read the tags of origin")
 
     def test_a_package_inside_a_repository_has_its_own_changelog(self):
         self.write("sdk/client/pyproject.toml", '[project]\nname = "xian-tech-sdk"\n')

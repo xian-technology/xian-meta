@@ -153,8 +153,12 @@ The largest heading under `Unreleased` decides the version:
   `xian-stack` does that for the core packages. For an app, run
   `python3 ../xian-meta/scripts/changelog.py release X.Y.Z` in its repo.
 - Never edit the section of a published version.
+- Once a version is prepared but not released yet, put new entries into its
+  section. Nothing may stand above it until its tag exists.
 
-`check_release_catalog.py` checks the format.
+`check_release_catalog.py` checks the format and the last rule. Every repo with
+releases runs it in `.github/workflows/changelog.yml` when a changelog changes;
+copy that file from `xian-cli` for a new one.
 
 ## Workflows
 

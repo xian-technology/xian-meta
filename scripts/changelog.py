@@ -64,6 +64,15 @@ def newest(text: str) -> str | None:
     return next((title for title in sections(text) if title != UNRELEASED), None)
 
 
+def below_new_entries(text: str) -> str | None:
+    """The newest version, when entries stand above it."""
+    return newest(text) if sections(text)[UNRELEASED] else None
+
+
+def prepared(version: str) -> ChangelogError:
+    return ChangelogError(f"{version} is prepared, move the new entries into its section")
+
+
 def level(text: str, latest: str) -> str | None:
     """How far the unreleased entries raise `latest`. None without any entry."""
     groups = _groups(UNRELEASED, sections(text)[UNRELEASED])
@@ -80,7 +89,7 @@ def release(text: str, version: str, date: str) -> str:
     entries = found[UNRELEASED]
     if version in found:
         if entries:
-            raise ChangelogError(f"{version} is prepared, move the new entries into its section")
+            raise prepared(version)
         return text
     if not entries:
         raise ChangelogError(f"nothing under {UNRELEASED}")

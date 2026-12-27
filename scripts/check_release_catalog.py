@@ -4,6 +4,7 @@
 import argparse
 import json
 import re
+import subprocess
 import tomllib
 from pathlib import Path
 
@@ -71,13 +72,24 @@ def workflow_errors(root: Path, unit: dict) -> list[str]:
     ]
 
 
+def tagged(repo: Path, tag: str) -> bool:
+    """Whether the origin has this tag. The CI checks out no tags, so it is asked itself."""
+    command = ["git", "-C", str(repo), "ls-remote", "--exit-code", "origin", f"refs/tags/{tag}"]
+    result = subprocess.run(command, capture_output=True, text=True)
+    if result.returncode not in (0, 2):  # 2: no such tag
+        raise changelog.ChangelogError(f"cannot read the tags of origin: {result.stderr.strip()}")
+    return result.returncode == 0
+
+
 def changelog_errors(root: Path, unit: dict) -> list[str]:
     name = changelog.location(unit.get("paths", ()))
     path = root / unit["repo"] / name
     if not path.is_file():
         return [f"{unit['name']}: {name} is missing"]
     try:
-        changelog.sections(path.read_text())
+        version = changelog.below_new_entries(path.read_text())
+        if version and not tagged(root / unit["repo"], f"{unit['tag_prefix']}{version}"):
+            raise changelog.prepared(version)
     except changelog.ChangelogError as error:
         return [f"{unit['name']}: {name}: {error}"]
     return []
