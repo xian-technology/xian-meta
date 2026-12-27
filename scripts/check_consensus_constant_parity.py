@@ -283,6 +283,10 @@ GROUPS: dict[str, tuple[tuple[str, str], ...]] = {
         (HYBRID, r"^FRAME_TAG = (.+)$"),
         (JS_TRANSACTION, r"^const AUTH_TAG = utf8ToBytes\((.+)\);$"),
     ),
+    "account opening tag": (
+        (COMPACT_ACCOUNT, r"^pub const OPENING_TAG: &\[u8\] = (.+);$"),
+        (HYBRID, r"^OPENING_TAG = (.+)$"),
+    ),
     "account authorization frame bytes": (
         (COMPACT_ACCOUNT, r"^pub const FRAME_BYTES: usize = (.+);$"),
         (NATIVE_AUTHORITY, r"^type Frame = \[u8; (\d+)\];$"),

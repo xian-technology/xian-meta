@@ -24,7 +24,7 @@ Use big-endian unsigned integers. The payload is the network's canonical UTF-8
 JSON representation of its seven transaction payload fields, including the
 existing V2 numeric encoding. Lengths below count bytes. In this notation
 `00` is one NUL byte and `01` is one byte of value 1. The role is the ASCII
-string `transaction`, `authority`, `new_active`, `new_recovery`,
+string `transaction`, `opening`, `authority`, `new_active`, `new_recovery`,
 `contract_proof` or `wallet_approval`.
 
 ```text
@@ -44,6 +44,12 @@ strict v2 ordinary transaction, except native pay:
 
 strict v2 con_native_shielded_pool.pay:
   58 49 41 4e 01 || hybrid_frame[3401] || XMP1_pay_record[97241] || header
+
+strict v2 opening, the first transaction of an account:
+  58 49 41 4e 02 || hybrid_frame[3401]
+  || active.ed25519[32] || active.ml_dsa_65[1952]
+  || recovery.ed25519[32] || recovery.ml_dsa_65[1952]
+  || payload, or for native pay XMP1_pay_record || header
 ```
 
 For native pay the record starts with `58 4d 50 31 02`. The header is the
@@ -58,9 +64,38 @@ Both signatures cover the complete transcript, with no application prehash.
 The node requires the suite and epoch of the committed role. A v1 registered
 spend uses canonical outer `xian_account_v1` JSON in the historical ASCII-hex
 wire form, with `auth.scheme = ed25519_ml_dsa_65_v1` and a hex `signature`.
-The compact binary form is the sole encoding for a v2 ordinary spend.
+Under v2 an account without a record sends an opening and an account with one
+sends the compact form. Every signature has exactly one of the two encodings.
 Xian hashes the exact wire bytes for the transaction ID. A wallet selects
 the format from trusted chain policy before submission.
+
+## Openings
+
+Under v2 nobody registers. The first transaction of an account is an ordinary
+call that also carries the four public keys, 3,968 raw bytes in the order of the
+address. The active pair signs the usual payload at epoch 0 with the role
+`opening`. The other form is not valid with this signature, so nobody can strip
+keys from a transaction or add them. No other node or contract path accepts the role.
+
+- The sender must be the address of the carried keys. The keys follow the rules
+  for a record: canonical points of prime order and two distinct pairs. There is no
+  possession proof for the recovery pair. A wallet has to check its backup itself.
+- An opening is allowed while the account has no committed record, or exactly the
+  record that its keys give at epoch 0. A wallet may therefore send several openings
+  before the first one is in a block. After a rotation, openings are refused.
+- An address of the previous network has no such keys and uses `enroll`.
+- The chain stores the record under `_accounts.records:<sender>` with the
+  transaction, also when the call fails. It does so only after it reserved the whole
+  fee. A sender that cannot pay gets a failed receipt and no record.
+- The keys are free: minimum chi, metered bytes and the charge for unused chi use
+  the length without them. An opening costs exactly what the same later call costs.
+  Block, pool and transaction size limits count all bytes.
+- Authorization reads the state of the parent block. A compact spend or a rotation
+  is valid from the block after the first opening.
+- A node checks nonce, budget and balance before the signatures of an opening.
+
+`xian-contracting/tests/fixtures/account_opening.json` has a transfer and a private
+payment with their transcripts, wire bytes and transaction IDs.
 
 ## Account operations
 
@@ -71,7 +106,7 @@ chain, operation, fee limit, nonce and sender.
 
 | Operation | Current authority and additional conditions |
 | --- | --- |
-| `create` | No prior record, epoch zero, matching derived sender. The two new roles sign the payload. The `signature` field carries the `new_active` proof, and `recovery_proof` carries the other. |
+| `create` | Only under v1; v2 accounts start with an [opening](#openings). No prior record, epoch zero, matching derived sender. The two new roles sign the payload. The `signature` field carries the `new_active` proof, and `recovery_proof` carries the other. |
 | `enroll` | No prior record, enrollment open, legacy Ed25519 signature over the enrollment transcript, epoch zero and both possession proofs. Under v2 also an address that genesis lists. |
 | `rotate` | The current recovery pair signs the rotation payload as `authority`. Both replacement roles prove possession at the next epoch. |
 | `recover` | The current recovery pair signs the recovery payload as `authority`. Both replacement roles prove possession at the next epoch. |

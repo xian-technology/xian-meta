@@ -108,8 +108,10 @@ Fill in before final genesis:
 
 - `account_registry.policy`: `{"version": 2, "transition_chi": 4096}`, with
   `"enrollment_open": true` if genesis lists addresses of the old network (see
-  [Balance-only cutover](#balance-only-cutover)). `transition_chi` is the chi price of registering an account, and the largest registration
-  is about 44 KB. At 500 chi per XIAN a new user pays 8.192 XIAN once.
+  [Balance-only cutover](#balance-only-cutover)). `transition_chi` is the chi price of
+  changing the keys of an account and of upgrading an old address. The largest of these transactions is about 44 KB. At 500 chi per XIAN
+  one costs 8.192 XIAN. A new account pays nothing extra: its first transaction
+  carries its keys and costs the same as every later one.
 - `account_registry.records`: one public record for every operator, reward account,
   role and funded account that is not on the list below. Each holder creates it on their
   own device and sends only the public part.
@@ -122,8 +124,7 @@ missing or malformed record, or with Ed25519 validators. It cannot check that
 somebody holds the keys of a record, so have every holder sign a transaction
 in a rehearsal with the same records.
 
-A new user cannot pay for the registration without XIAN, and somebody has to send
-the first 8.2 XIAN or more. Decide who does that before opening the network.
+A new user needs XIAN only for the fee of the first transaction.
 
 Rehearse rejection of retired raw-key and registry-backed BN254 calls and private commands, including in previously compiled code submitted for deployment. Test that changing a runtime feature through governance cannot install a verifier or select an unreviewed pool.
 
@@ -486,7 +487,7 @@ every validator, so treat everything below as final and decide it before genesis
 | Chain ID, genesis time | `xian-mainnet-1` | nobody, only a new chain |
 | Signatures | strict: Ed25519 and ML-DSA-65 for accounts, ML-DSA-65 for validators | nobody, only a new chain |
 | Which old addresses can upgrade | the list in genesis | nobody. A state patch can close the upgrade for all, never open it again |
-| Price of registering an account | 4,096 chi, or 8.192 XIAN at 500 chi per XIAN | a vote on `chi_cost` changes the XIAN price; a state patch changes the chi number |
+| Price of changing keys or upgrading an old address | 4,096 chi, or 8.192 XIAN at 500 chi per XIAN | a vote on `chi_cost` changes the XIAN price; a state patch changes the chi number |
 | Notice for an upgrade, last moment to cancel it | 10,000 and 1,000 blocks | nobody, the node refuses it even in a patch |
 | Block size | 8 MiB, from genesis and the node | a release that all validators install at once |
 | Approval threshold of `governance` | every validator (1/1) | a state patch, so again every validator |
