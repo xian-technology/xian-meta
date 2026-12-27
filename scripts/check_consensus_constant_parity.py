@@ -432,6 +432,11 @@ GROUPS: dict[str, tuple[tuple[str, str], ...]] = {
         (JS_CHI, r"^export const VALIDATOR_VOTE_CHI_MARGIN = (.+);$"),
         (CHI_CONCEPT, r"^`vote` of `validators` and `governance` gets (\d+)"),
     ),
+    "chi margin of a cancelled payout": (
+        (PY_CHI, r"^CANCEL_PAYOUT_CHI_MARGIN = (.+)$"),
+        (JS_CHI, r"^export const CANCEL_PAYOUT_CHI_MARGIN = (.+);$"),
+        (CHI_CONCEPT, r"^`cancel_payout` of `dao` gets (\d+)"),
+    ),
     "chi margin of a swap": (
         ("xian-dex/web/src/lib/constants.ts", r"^export const SWAP_CHI_MARGIN = (.+);$"),
         ("xian-dex-automation/src/xian_dex_automation/dex.py", r"^SWAP_CHI_MARGIN = (.+)$"),
