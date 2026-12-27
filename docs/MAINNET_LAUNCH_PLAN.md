@@ -42,7 +42,9 @@ draft has no such funding and fails the final launch check.
 `genesis_powers`, `genesis_reward_keys`, `genesis_self_bonds` and
 `genesis_consensus_keys` each need an entry for every operator, and
 `account_registry` a public record for every operator, reward account, role and
-funded account. To rehearse this, copy `xian-configs` and use throwaway keys
+funded account. The network starts strict (see [Strict accounts](#strict-accounts)),
+but the draft has no `account_registry` yet, because only the real holders can
+supply their public records. To rehearse this, copy `xian-configs` and use throwaway keys
 there: the draft's only validator is a real account, so nobody else can start it.
 Set the manifest status to `final` in the copy, so that
 `scripts/validate-manifests.py` applies the checks of a real launch.
@@ -55,7 +57,33 @@ Approve only candidates with a synchronized node and a qualified consensus
 signer. Approve an independent initial validator roster as part of the fresh
 genesis, before starting the public network.
 
-The ordinary local and draft mainnet bundles omit the private pool and its genesis capability. A strict mainnet must commit account policy v2 at genesis. Rehearse rejection of retired raw-key and registry-backed BN254 calls and private commands, including in previously compiled code submitted for deployment. Test that changing a runtime feature through governance cannot install a verifier or select an unreviewed pool.
+The ordinary local and draft mainnet bundles omit the private pool and its genesis capability.
+
+### Strict accounts
+
+The owner decided on 27 December 2026 that the public network is strict from its first
+block. Every account signs with Ed25519 and ML-DSA-65 (account policy v2), and
+every validator votes with an ML-DSA-65 key. No vote can relax this later.
+
+Fill in before final genesis:
+
+- `account_registry.policy`: `{"version": 2, "transition_chi": 4096}`. The second
+  number is the chi price of registering an account, and the largest registration
+  is about 44 KB. At 500 chi per XIAN a new user pays 8.192 XIAN once.
+- `account_registry.records`: one public record for every operator, reward account,
+  role and funded account. Each holder creates it on their own device and sends only
+  the public part.
+- `genesis_consensus_keys`: one ML-DSA-65 key for every operator.
+
+`scripts/validate-manifests.py` refuses a final genesis without the policy, with a
+missing or malformed record, or with Ed25519 validators. It cannot check that
+somebody holds the keys of a record, so have every holder sign a transaction
+in a rehearsal with the same records.
+
+A new user cannot pay for the registration without XIAN, and somebody has to send
+the first 8.2 XIAN or more. Decide who does that before opening the network.
+
+Rehearse rejection of retired raw-key and registry-backed BN254 calls and private commands, including in previously compiled code submitted for deployment. Test that changing a runtime feature through governance cannot install a verifier or select an unreviewed pool.
 
 ## Consensus And Bootstrap Gate
 
@@ -162,7 +190,7 @@ escrow and pending bridge obligations separately before assigning balances.
 Record the source chain, finalized height, block and state commitments,
 asset identifiers, precision and independently verified totals. Reconcile
 each holder against the generated state, including any approved address
-mapping, and rehearse a spend under strict account policy. A registry entry
+mapping, and rehearse a spend under the strict account policy. A registry entry
 alone does not demonstrate control by the intended recipient.
 
 Check the union of XIAN and USDC recipients. The node's strict genesis
@@ -178,14 +206,30 @@ deposit accounts and rehearse registration, sweep, burn, refund and pool
 replenishment. Verify redemption and reconcile supply with reserves before
 opening this route.
 
-### Draft custody and approvals
+### The treasury holds the former team share
 
-The draft allocation has an unresolved custody blocker: `team_lock` receives
-66,666,666.60 tokens (60% of supply), but the canonical bundle deploys no contract
-at that name and it is not a signing account. Final genesis must use an accepted
-custody account or deploy a reviewed vault with explicitly accepted owners and
-quorum. Do not treat the draft allocation as spendable or launch-ready until
-that choice is resolved and rehearsed.
+The owner decided on 27 December 2026 that a DAO holds the 66,666,666.60 XIAN
+that the draft once gave to `team_lock`, a name without a contract. They now belong
+to the genesis contract `dao`, which holds 99,999,999.90 XIAN, or 90% of the supply.
+
+Only validators can spend from `dao`, with a `dao_payout` vote. The vote needs 4/5 of the
+voting power and pays in the same transaction, without a waiting period. So four
+of five equal validators can move the whole treasury at once. Consider this
+when you choose the first validators.
+
+To hand a part to a separate DAO later:
+
+1. Create the DAO with `con_dao_factory` and check its members and rules on the chain.
+2. A validator proposes `dao_payout` with
+   `{"contract_name": "currency", "amount": ..., "to": "con_<name of the DAO>"}`.
+   Start with a small amount. The vote does not check whether the recipient exists:
+   XIAN sent to a wrong name is lost, or belongs to whoever deploys that name.
+3. The other validators check amount and recipient, and vote.
+4. Let the DAO pay something out before you send the rest. From then on, its members
+   decide, and validators can no longer stop a payment by vote.
+
+`scripts/validate-manifests.py` refuses a final genesis that gives XIAN to a name
+without a contract, or to an account without a key record.
 
 ### Nameservice, DEX and DAO
 
@@ -223,7 +267,9 @@ every validator, so treat everything below as final and decide it before genesis
 
 | Decision | Draft | Who can change it after launch |
 | --- | --- | --- |
-| Chain ID, genesis time, signature suites | `xian-mainnet-1`, strict accounts to be chosen | nobody, only a new chain |
+| Chain ID, genesis time | `xian-mainnet-1` | nobody, only a new chain |
+| Signatures | strict: Ed25519 and ML-DSA-65 for accounts, ML-DSA-65 for validators | nobody, only a new chain |
+| Price of registering an account | 4,096 chi, or 8.192 XIAN at 500 chi per XIAN | a vote on `chi_cost` changes the XIAN price; a state patch changes the chi number |
 | Notice for an upgrade, last moment to cancel it | 10,000 and 1,000 blocks | nobody, the node refuses it even in a patch |
 | Block size | 8 MiB, from genesis and the node | a release that all validators install at once |
 | Approval threshold of `governance` | every validator (1/1) | a state patch, so again every validator |
@@ -276,8 +322,9 @@ Before final genesis, the launch owner must publish or accept:
 - public RPC, GraphQL, dashboard, and explorer policy
 - monitoring, alerting, rollback, and emergency governance process
 - operator onboarding runbook and dry-run schedule
-- strict genesis privacy settings and rehearsal results for both disabled
-  legacy verification paths
+- the public record of every genesis account, confirmed by its holder, and
+  `transition_chi`
+- rehearsal results for both disabled legacy verification paths
 
 ## Rehearsal Order
 
