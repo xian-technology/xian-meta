@@ -247,13 +247,15 @@ and each holder registers new keys once, signed with the old key. The rules:
 | less than 10 XIAN and less than 1 USDC | no balance, no USDC, not listed |
 
 Everything comes out of the share of `dao`, so the supply stays 111,111,111 XIAN, and what
-small addresses lose stays there. The upgrade costs 8.192 XIAN at 500 chi per XIAN. If the
+small addresses lose stays there. Only XIAN and USDC move. Other tokens, NFTs and names of
+the old network do not. The upgrade costs 8.192 XIAN at 500 chi per XIAN. If the
 chi rate or `transition_chi` changes, check that 10 XIAN still covers it. The tool
 refuses a minimum that does not.
 
 Tell the holders these rules, the time of the snapshot and the window of one year
 **before the snapshot is final**. They can still collect small amounts on one address,
-and withdraw from exchanges, pools and contracts. The page for them is
+and withdraw from exchanges, pools and contracts. The site of the old DEX stays online
+until the last height, because people need it to withdraw from the pools. The page for them is
 `xian-docs-web/concepts/move-old-xian.md`.
 
 #### Announce the last height
@@ -384,15 +386,15 @@ can close early with an emergency patch.
 
 #### Balances of old contracts
 
-The owner decided on 27 December 2026: XIAN that is still in a pool or another contract at
-the last height goes to `dao`. Nobody calculates shares. The announcement must say so, so
+The owner decided on 27 December 2026: XIAN and USDC that are still in a pool or another contract at
+the last height go to `dao`. Nobody calculates shares. The announcement must say so, so
 that people withdraw in time. `contracts` in the report names each contract with its
 amount. Somebody who was late can ask the validators, who can pay with a
 `dao_payout` vote.
 
-USDC in contracts can't go anywhere before the new network has a USDC contract. Proposal:
-when it exists and pays the holders in `usdc_balances.json`, pay the sum of the
-contracts to `dao` in the same step. `dao_payout` works for any token, so the validators
+USDC in contracts can't go anywhere before the new network has a USDC contract. When it
+exists and pays the holders in `usdc_balances.json`, pay the sum
+of the contracts to `dao` in the same step. `dao_payout` works for any token, so the validators
 can pay latecomers in USDC too.
 
 #### Still open
