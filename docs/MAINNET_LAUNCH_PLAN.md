@@ -409,11 +409,11 @@ A USDC-only holder can pass the node's custody check without a record or a listi
 because that check scans XIAN balances. The tool lists them, so use its output unchanged.
 
 The draft allocation format covers XIAN only. Before funding USDC, approve
-the token contract, backing and redemption path. Strict Xian-origin bridge
-intake defaults to closed. Before opting in, provision one-time hybrid
-deposit accounts and rehearse registration, sweep, burn, refund and pool
-replenishment. Verify redemption and reconcile supply with reserves before
-opening this route.
+the token contract, backing and redemption path. The bridge takes deposits from
+Xian on a strict network only with `XIAN_ACCOUNT_POLICY_VERSION=2` on the API and
+every worker. Each deposit address is a new account without a registration.
+Rehearse sweep, burn and refund. Verify redemption and reconcile supply with
+reserves before opening this route.
 
 ### The treasury
 
