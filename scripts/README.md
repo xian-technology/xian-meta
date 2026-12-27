@@ -19,7 +19,9 @@ Small checks and helpers for the whole workspace.
 - `check_release_catalog.py`: compares `../release-units.json` with the packages,
   dependencies and release workflows of the repos, so a new package or a release
   workflow without the shared steps cannot be missed. It also checks the format
-  of every changelog. It names the checkouts it could not find
+  of every changelog and refuses entries above a version that has no tag yet. It names the checkouts it could not find
+- `check_smoke_pins.py`: refuses a checkout that is older than the last release of
+  its repo, so the nightly wallet check cannot stay on old code
 - `action_pins.py`: writes the commits in `../action-pins.json` into the workflows
   of all repos (`sync`), looks up newer ones (`update`) and is a CI check (`check`)
 - `release_steps.py`: the steps behind the shared release actions in

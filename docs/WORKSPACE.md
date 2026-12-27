@@ -110,3 +110,7 @@ python3 ./scripts/report_workspace_shas.py --workspace-root ..
 
 Those SHAs make failures bisectable without replacing the release path's pinned
 manifests.
+
+The nightly `cross-repo-smoke.yml` pins `xian-js` and the two wallets. Move the
+three commits after each of their releases. The run fails while one of them is
+older than the last release.
