@@ -207,8 +207,8 @@ The draft names the foundation owner for every role. Decide before final genesis
   says three days. It applies to every DAO, and no function can change it.
 
 The DAO contracts have no owner. Only a state patch that the validators approve can
-fix or replace them later. Get an outside audit before final genesis, or leave them
-out until there is one.
+fix or replace them later. The owner decided on 27 December 2026 to launch them without
+an independent audit. The DAO site and the docs must tell users both.
 
 Only the current holder can hand a role over. If its key is lost, the account's
 recovery key has to restore access, so test that before launch.
@@ -231,7 +231,9 @@ every validator, so treat everything below as final and decide it before genesis
 | Names, sources and constants of the genesis contracts | as in the bundle | a state patch |
 | Supply and allocation | 111,111,111 XIAN, no function mints | a state patch |
 
-**Decide the approval threshold.** With 1/1, one lost key or one validator that is
+**Decide the approval threshold.** It must be above two thirds, and the emergency
+threshold must not be lower: `scripts/validate-manifests.py` refuses anything else,
+because an approved change can rewrite any state. With 1/1, one lost key or one validator that is
 away blocks every state patch, protocol upgrade and cancellation until the others
 vote it out with `remove_member`. That vote needs 4/5 of the voting power, which with
 four equal validators or fewer means all of them, the missing one included. Launch with
@@ -261,7 +263,7 @@ Before final genesis, the launch owner must publish or accept:
 - the thresholds and delays of `governance`
 - the holder and the replacement of every role and external account
 - nameservice manager, price and opening, and the owner of the DEX
-- the audit of the DAO contracts, and the unlock period of voting tokens
+- the unlock period of voting tokens
 - final allocation file and generated `contracts_mainnet.json`
 - release manifest with pinned repo SHAs, image digests, and package versions
 - stable non-beta release tags for every released package/repo in the launch train
