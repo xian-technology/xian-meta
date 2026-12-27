@@ -246,6 +246,17 @@ launch. Fill in at launch:
 
 - opens: genesis, on `<date>`
 - the validators vote on the closing on: `<date + 1 year>`
+- every operator of a Telegram bot has run `/accounts upgrade` by: `<some weeks before the closing>`
+
+The bot holds the old keys of its users. It upgrades somebody who sends something, but
+whoever does not use the bot during the year would lose the balance at the closing.
+`/accounts upgrade` upgrades all listed addresses of its users, and each pays the 8.192 XIAN
+from its own balance. The bot answers how many it upgraded and how many not. Repeat the
+command until the second number is 0 or every remaining case is explained in the bot's log.
+The validators vote only after every bot operator has confirmed this.
+
+Release `xian-tech-py` with the new account policy before a bot runs on this network.
+With an older version the bot refuses the policy and gives out no addresses.
 
 The node never closes it on its own. Every validator installs this state patch in
 `config/state-patches/`, and governance approves its hash:
