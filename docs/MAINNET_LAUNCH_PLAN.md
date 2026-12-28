@@ -502,7 +502,8 @@ every validator, so treat everything below as final and decide it before genesis
 
 **Decide the approval threshold.** It must be above two thirds, and the emergency
 threshold must not be lower: `scripts/validate-manifests.py` refuses anything else,
-because an approved change can rewrite any state. With 1/1, one lost key or one validator that is
+because an approved change can rewrite any state. `launch_people.py` writes 4/5 for both
+into the draft, so change that script if the decision is another one. With 1/1, one lost key or one validator that is
 away blocks every state patch, protocol upgrade and cancellation until the others
 vote it out with `remove_member`. That vote needs 4/5 of the voting power, which with
 four equal validators or fewer means all of them, the missing one included. Launch with
