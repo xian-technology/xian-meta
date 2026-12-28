@@ -64,14 +64,10 @@ embedded in the manifest.
 
 ### MCP Secret-Bearing Tools
 
-Unsafe wallet/signing tools in `xian-mcp-server` are now disabled by default.
-
-They require:
-
-- `XIAN_MCP_ENABLE_UNSAFE_WALLET_TOOLS=1`
-
-This gate covers the tools that either return secrets or consume raw private
-keys to sign, encrypt, decrypt, or submit transactions.
+`xian-mcp-server` has two modes, `XIAN_MCP_MODE=local` and `public`. Public mode offers no
+tool that returns secrets or takes private keys to sign, encrypt, decrypt or submit
+transactions. It is the default over HTTP, where local mode also needs a bearer token.
+A server that an assistant starts over stdin and stdout is local by default.
 
 ## Resolved Findings (Implemented Decisions)
 
