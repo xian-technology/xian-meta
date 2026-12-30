@@ -15,7 +15,7 @@ permissions:
 # or a wallet; its last step fails while one is older than the last release.
 env:
   XIAN_JS_FLOATING_REF: main
-  XIAN_JS_PINNED_REF: 92c7e386a2d548d1df639a3815a31c321707c240
+  XIAN_JS_PINNED_REF: 8ac99f989731be62e68141001c451d3f44fb9ee3
 
 jobs:
   smoke:
@@ -29,11 +29,11 @@ jobs:
           - repo: xian-wallet-browser
             node-version: "24"
             floating_ref: main
-            pinned_ref: ba6190cb0fe2e27a2819756ee2637a36c4e5eb70
+            pinned_ref: 4eaf23cb51ff37b50255d4eb03fb24374dc014a4
           - repo: xian-wallet-app
             node-version: "24"
             floating_ref: main
-            pinned_ref: 5eb5d3047d3ec6589682a14e7b76a44ff8c65d48
+            pinned_ref: 10817ed70eef6db547b94aec33d8f2a4e623d445
 
     steps:
       - name: Check out xian-meta
