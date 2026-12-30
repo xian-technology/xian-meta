@@ -465,8 +465,8 @@ The draft names a placeholder for both roles below. Decide before final genesis:
 - who manages the nameservice and receives its payments. The manager can hand
   the role over later with `set_manager`, which the new manager accepts.
 - whether registration is open at launch. The draft keeps it closed until the
-  manager opens it. A name costs 5,000 XIAN per year, decided on 2026-12-30. The
-  manager can change the price later.
+  manager opens it. A name costs 500 XIAN per year or 10,000 XIAN forever,
+  decided on 2026-12-30. The manager can change both prices later.
 - who owns the DEX. This account registers LP tokens and receives the protocol
   fees. It can hand the DEX over later with `change_owner`, which the new owner
   accepts. Prefer an account or contract that needs several people to approve.

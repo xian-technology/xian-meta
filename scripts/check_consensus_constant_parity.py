@@ -72,6 +72,7 @@ NETWORK_SETTINGS = {
     "min_upgrade_delay_blocks": "Protocol upgrade delay",
     "emergency_upgrade_delay_blocks": "Emergency upgrade delay",
     "price": "Price of a name per period",
+    "price_forever": "Price of a name forever",
 }
 # The local bundle leaves these to the defaults of the contract.
 GOVERNANCE_DEFAULTS = {"proposal_expiry_days", "min_patch_delay_blocks", "emergency_patch_delay_blocks"}
