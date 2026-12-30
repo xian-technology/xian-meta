@@ -455,10 +455,10 @@ without a contract, or to an account without a key record.
 
 ### Nameservice, DEX and DAO
 
-Genesis deploys `con_nameservice`, `con_name_auctions`, `con_pairs`, `con_dex`, `con_dex_helper`,
+Genesis deploys `con_nameservice`, `con_name_auctions`, `con_name_offers`, `con_pairs`, `con_dex`, `con_dex_helper`,
 `con_dao_power` and `con_dao_factory`. Otherwise the first account to deploy a
 contract under these names would own them, and the wallets rely on them.
-Trading pools need real tokens and open after launch. The registry allows the auctions
+Trading pools need real tokens and open after launch. The registry allows auctions and offers
 from the start; its manager can stop new ones with `set_contract_allowlist`.
 
 The draft names a placeholder for both roles below. Decide before final genesis:
