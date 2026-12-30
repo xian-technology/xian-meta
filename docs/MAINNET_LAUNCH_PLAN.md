@@ -464,8 +464,9 @@ The draft names a placeholder for both roles below. Decide before final genesis:
 
 - who manages the nameservice and receives its payments. The manager can hand
   the role over later with `set_manager`, which the new manager accepts.
-- the price of a name, and whether registration is open at launch. The draft
-  keeps it closed until the manager opens it.
+- whether registration is open at launch. The draft keeps it closed until the
+  manager opens it. A name costs 5,000 XIAN per year, decided on 2026-12-30. The
+  manager can change the price later.
 - who owns the DEX. This account registers LP tokens and receives the protocol
   fees. It can hand the DEX over later with `change_owner`, which the new owner
   accepts. Prefer an account or contract that needs several people to approve.
@@ -533,7 +534,7 @@ Before final genesis, the launch owner must publish or accept:
 - the thresholds and delays of `governance`
 - the holder and the replacement of every role and external account
 - the five operators and the three foundation members, with their public records
-- nameservice manager, price and opening, and the owner of the DEX
+- nameservice manager and opening, and the owner of the DEX
 - the unlock period of voting tokens
 - final allocation file and generated `contracts_mainnet.json`
 - release manifest with pinned repo SHAs, image digests, and package versions
