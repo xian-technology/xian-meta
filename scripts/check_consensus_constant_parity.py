@@ -450,7 +450,7 @@ GROUPS: dict[str, tuple[tuple[str, str], ...]] = {
     ),
     "extra chi without a warning": (
         ("xian-wallet-browser/packages/wallet-core/src/approvals.ts", r"^const ACCEPTED_EXTRA_CHI = (.+);$"),
-        ("xian-wallet-mobile/src/lib/unused-chi.ts", r"^const ACCEPTED_EXTRA_CHI = (.+);$"),
+        ("xian-wallet-app/src/lib/unused-chi.ts", r"^const ACCEPTED_EXTRA_CHI = (.+);$"),
         ("xian-wallet-cli/src/xian_wallet_cli/presentation.py", r"^ACCEPTED_EXTRA_CHI = (.+)$"),
     ),
     # The sites load this package in the browser, and the docs tell readers to install it.

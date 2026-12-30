@@ -217,8 +217,8 @@
       }
     },
     {
-      "name": "xian-wallet-mobile",
-      "repo": "xian-wallet-mobile",
+      "name": "xian-wallet-app",
+      "repo": "xian-wallet-app",
       "tag_prefix": "v",
       "workflow": "release.yml",
       "after": [

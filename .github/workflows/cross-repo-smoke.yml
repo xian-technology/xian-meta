@@ -30,7 +30,7 @@ jobs:
             node-version: "24"
             floating_ref: main
             pinned_ref: ba6190cb0fe2e27a2819756ee2637a36c4e5eb70
-          - repo: xian-wallet-mobile
+          - repo: xian-wallet-app
             node-version: "24"
             floating_ref: main
             pinned_ref: 5eb5d3047d3ec6589682a14e7b76a44ff8c65d48
@@ -99,9 +99,9 @@ jobs:
           npm run typecheck
           npm test -- apps/wallet-extension/src/shared/storage.test.ts packages/wallet-core/tests/controller.test.ts
 
-      - name: Smoke xian-wallet-mobile
-        if: matrix.repo == 'xian-wallet-mobile'
-        working-directory: xian-wallet-mobile
+      - name: Smoke xian-wallet-app
+        if: matrix.repo == 'xian-wallet-app'
+        working-directory: xian-wallet-app
         run: |
           npm ci
           npm run typecheck
