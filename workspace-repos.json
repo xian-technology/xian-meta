@@ -183,6 +183,12 @@
       "clone_by_default": true
     },
     {
+      "name": "xian-names",
+      "category": "apps-protocols-integrations",
+      "tier": "light",
+      "clone_by_default": true
+    },
+    {
       "name": "xian-nft",
       "category": "apps-protocols-integrations",
       "tier": "light",
