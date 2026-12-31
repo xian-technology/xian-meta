@@ -7,6 +7,7 @@ import re
 from pathlib import Path
 
 UNRELEASED = "Unreleased"
+SECTION = re.compile(r"^## (.+)(?:\n|\Z)", re.MULTILINE)
 VERSION = re.compile(r"(\d+\.\d+\.\d+) - \d{4}-\d{2}-\d{2}")
 # From the smallest change to the largest.
 LEVELS = {"Fixed": "patch", "Changed": "minor", "Added": "minor", "Breaking": "major"}
@@ -45,7 +46,7 @@ def _version(title: str) -> str:
 
 def sections(text: str) -> dict[str, str]:
     """The body of each section by version, with Unreleased first."""
-    _, *parts = re.split(r"^## (.+)\n", text, flags=re.MULTILINE)
+    _, *parts = SECTION.split(text)
     if parts[:1] != [UNRELEASED]:
         raise ChangelogError(f"the first section has to be ## {UNRELEASED}")
     found = {UNRELEASED: parts[1].strip()}
@@ -95,7 +96,7 @@ def release(text: str, version: str, date: str) -> str:
         raise ChangelogError(f"nothing under {UNRELEASED}")
     title = f"{version} - {date}"
     _version(title)
-    head, rest = text.split(f"## {UNRELEASED}\n", 1)
+    head, _, rest = SECTION.split(text, maxsplit=1)
     return f"{head}## {UNRELEASED}\n\n## {title}\n{rest}"
 
 

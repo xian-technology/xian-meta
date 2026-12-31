@@ -53,6 +53,21 @@ class ChangelogTests(unittest.TestCase):
         self.assertIsNone(changelog.level(rolled, "1.5.0"))
         self.assertEqual(changelog.newest(rolled), "1.5.0")
 
+    def test_a_mention_in_the_preamble_is_not_the_release_heading(self):
+        preamble = "# Changelog\n\nPut new entries under ## Unreleased\n"
+        source = text("Fixed").replace("# Changelog\n", preamble)
+        rolled = changelog.release(source, "1.4.1", "2026-12-26")
+        self.assertTrue(rolled.startswith(preamble))
+        self.assertEqual(changelog.notes(rolled, "1.4.1"), "### Fixed\n\n- Fixed entry.\n")
+
+    def test_a_version_on_the_last_line_prevents_a_duplicate_release(self):
+        source = text("Added", released="\n## 1.5.0 - 2026-12-26")
+        with self.assertRaisesRegex(changelog.ChangelogError, "1.5.0 is prepared"):
+            changelog.release(source, "1.5.0", "2026-12-27")
+
+    def test_an_empty_unreleased_heading_needs_no_trailing_newline(self):
+        self.assertEqual(changelog.sections(EMPTY.rstrip()), {"Unreleased": ""})
+
     def test_preparing_the_same_release_again_changes_nothing(self):
         rolled = changelog.release(text("Added"), "1.5.0", "2026-12-26")
         self.assertEqual(changelog.release(rolled, "1.5.0", "2026-12-27"), rolled)
