@@ -78,10 +78,16 @@ def check(tag: str, file: Path, versions: list[Path]) -> None:
         output.write(f"notes<<{end}\n{notes}{end}\n")
 
 
+def artifact_name(path: Path) -> str:
+    if not path.is_file():
+        raise StepError(f"not a file: {path}")
+    return path.name
+
+
 def check_dist(tag: str, directory: Path, name: str) -> None:
     """Accept one source archive and the wheels of a Python package, and nothing else."""
     prefix = f"{re.sub(r'[-_.]+', '_', name).lower()}-{python_version(version_of(tag))}"
-    files = {path.name for path in directory.iterdir() if not path.name.startswith(".")}
+    files = {artifact_name(path) for path in directory.iterdir() if not path.name.startswith(".")}
     if not files:
         raise StepError(f"no files in {directory}")
     source = f"{prefix}.tar.gz"
@@ -100,36 +106,49 @@ def read_npm(file: Path) -> tuple[str, str]:
     return package["name"], package["version"]
 
 
-def publish_npm(tag: str, directory: Path, names: list[str]) -> None:
-    """Publish exactly these packages in this order. One that is live already is kept."""
-    version = version_of(tag)
-    files = {read_npm(path): path for path in directory.glob("*.tgz")}
+def npm_files(directory: Path, names: list[str], version: str) -> list[tuple[str, Path]]:
+    archives = list(directory.glob("*.tgz"))
+    files = {read_npm(path): path for path in archives}
+    if len(files) != len(archives) or len(names) != len(set(names)):
+        raise StepError("duplicate npm package in release inputs")
     expected = [(name, version) for name in names]
     if files.keys() != set(expected):
         found = ", ".join(sorted("@".join(package) for package in files))
         raise StepError(f"expected {', '.join(names)} at {version}, found: {found}")
-    for package in expected:
-        file, label = files[package], "@".join(package)
+    return [("@".join(package), files[package]) for package in expected]
+
+
+def publish_npm(tag: str, directory: Path, names: list[str]) -> None:
+    """Publish exactly these packages in this order. One that is live already is kept."""
+    version = version_of(tag)
+    pending = []
+    for label, file in npm_files(directory, names, version):
         digest = hashlib.sha512(file.read_bytes()).digest()
         live = lookup("npm", "view", label, "dist.integrity")
         if live is None:
-            options = ("--provenance", "--access", "public")
-            channel = "beta" if "-" in version else "latest"
-            call("npm", "publish", str(file.absolute()), *options, "--tag", channel)
+            pending.append(file)
         elif live != f"sha512-{base64.b64encode(digest).decode()}":
             raise StepError(f"the published {label} differs from {file.name}")
         else:
             print(f"{label} is live already")
+    channel = "beta" if "-" in version else "latest"
+    for file in pending:
+        options = ("--provenance", "--access", "public")
+        call("npm", "publish", str(file.absolute()), *options, "--tag", channel)
 
 
 def expand(patterns: list[str]) -> list[Path]:
-    files = []
+    files = {}
     for pattern in patterns:
         found = sorted(glob.glob(pattern))
         if not found:
             raise StepError(f"no file matches {pattern}")
-        files += map(Path, found)
-    return files
+        for path in map(Path, found):
+            name = artifact_name(path)
+            if name in files:
+                raise StepError(f"duplicate GitHub asset name: {name}")
+            files[name] = path
+    return list(files.values())
 
 
 def missing_assets(release: dict, files: list[Path]) -> list[Path]:

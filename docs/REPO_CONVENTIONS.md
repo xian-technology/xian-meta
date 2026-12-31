@@ -185,6 +185,11 @@ Every release workflow uses the same steps from `xian-meta/.github/actions`:
 | `publish-npm` | publishes a fixed set of npm packages and keeps one that is live already |
 | `github-release` | creates the GitHub release, or adds the files a broken run left out |
 
+Give each GitHub asset a unique filename, even across directories. Include
+one tarball per npm package and list each package once. The npm step checks
+the whole batch for conflicts with existing packages before it starts
+publishing. If a later upload fails, retry with the same files.
+
 Run `check-release` before anything is published. Building and testing stay in
 each repo. After a change to these actions, push `xian-meta`, run
 `action_pins.py update xian-technology/xian-meta` and `sync`, and push the repos.

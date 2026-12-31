@@ -224,6 +224,11 @@ class DistTests(StepTests):
                 self.files(*names)
                 self.assert_refused(message, "dist", "v1.5.0", self.dist, "xian-x")
 
+    def test_a_directory_is_not_a_wheel(self):
+        self.files("xian_x-1.5.0.tar.gz")
+        (self.dist / "xian_x-1.5.0-py3-none-any.whl").mkdir()
+        self.assert_refused("not a file", "dist", "v1.5.0", self.dist, "xian-x")
+
     def test_the_action_runs_the_step(self):
         self.files("xian_x-1.5.0.tar.gz", "xian_x-1.5.0-py3-none-any.whl")
         self.run_action("check-dist", TAG="v1.5.0", DIRECTORY=str(self.dist), NAME="xian-x")
@@ -286,6 +291,25 @@ class NpmTests(StepTests):
         self.pack("@x/types")
         self.reply(["view", 0, "sha512-other"])
         self.assert_refused("@x/types@1.5.0 differs", "npm", "v1.5.0", self.dist, "@x/types")
+        self.assertEqual(self.calls("publish"), [])
+
+    def test_duplicate_tarballs_or_names_are_ambiguous(self):
+        types = self.pack("@x/types")
+        self.reply(["view", 1, ""])
+        self.assert_refused(
+            "duplicate", "npm", "v1.5.0", self.dist, "@x/types", "@x/types"
+        )
+        (self.dist / "stale.tgz").write_bytes(types.read_bytes())
+        self.assert_refused("duplicate", "npm", "v1.5.0", self.dist, "@x/types")
+        self.assertEqual(self.calls(), [])
+
+    def test_a_conflict_in_the_last_package_stops_the_whole_batch(self):
+        self.pack("@x/types")
+        self.pack("@x/client")
+        self.reply(["view @x/client@1.5.0", 0, "sha512-other"], ["view", 1, ""])
+        self.assert_refused(
+            "@x/client@1.5.0 differs", "npm", "v1.5.0", self.dist, "@x/types", "@x/client"
+        )
         self.assertEqual(self.calls("publish"), [])
 
     def test_nothing_is_published_unless_the_set_is_exact(self):
@@ -359,6 +383,16 @@ class GithubTests(StepTests):
         self.assertIn(str(self.wheel), self.calls("create")[0])
         self.assert_refused("*.apk", "github", "v1.5.0", "xian", self.wheel, self.root / "*.apk")
         self.assertEqual(len(self.calls("create")), 1)
+
+    def test_ambiguous_asset_names_are_refused_before_creating_a_release(self):
+        other = self.root / "other"
+        other.mkdir()
+        (other / self.wheel.name).write_text("different")
+        self.assert_refused(
+            "duplicate", "github", "v1.5.0", "xian", self.wheel, other / "*.whl"
+        )
+        self.assert_refused("not a file", "github", "v1.5.0", "xian", other)
+        self.assertEqual(self.calls(), [])
 
     def test_a_failed_create_fails_the_step(self):
         self.reply(["view", 1, ""], ["create", 1, "no"])
