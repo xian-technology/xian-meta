@@ -93,8 +93,10 @@ def release(text: str, version: str, date: str) -> str:
         return text
     if not entries:
         raise ChangelogError(f"nothing under {UNRELEASED}")
+    title = f"{version} - {date}"
+    _version(title)
     head, rest = text.split(f"## {UNRELEASED}\n", 1)
-    return f"{head}## {UNRELEASED}\n\n## {version} - {date}\n{rest}"
+    return f"{head}## {UNRELEASED}\n\n## {title}\n{rest}"
 
 
 def notes(text: str, version: str) -> str:

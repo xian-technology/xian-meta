@@ -114,10 +114,30 @@ class CommandTests(unittest.TestCase):
         ):
             return changelog.main(), printed.getvalue()
 
+    def test_missing_command_prints_usage(self):
+        message = io.StringIO()
+        with (
+            patch("sys.argv", ["changelog.py"]),
+            contextlib.redirect_stderr(message),
+            self.assertRaises(SystemExit) as result,
+        ):
+            changelog.main()
+        self.assertEqual(result.exception.code, 2)
+        self.assertIn("usage:", message.getvalue())
+
     def test_release_rolls_the_file(self):
         self.file.write_text(text("Changed"))
         self.assertEqual(self.run_command("release", "1.5.0")[0], 0)
         self.assertEqual(changelog.newest(self.file.read_text()), "1.5.0")
+
+    def test_invalid_version_cannot_make_the_file_unreadable(self):
+        for version in ("v1.5.0", "1.5", "1.5.0-beta.1"):
+            with self.subTest(version=version):
+                self.file.write_text(text("Fixed"))
+                status, printed = self.run_command("release", version)
+                self.assertEqual(status, 1)
+                self.assertIn("expected a title", printed)
+                self.assertEqual(self.file.read_text(), text("Fixed"))
 
     def test_a_refused_release_leaves_the_file_alone(self):
         self.file.write_text(text())
