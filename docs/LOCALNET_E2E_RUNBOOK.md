@@ -20,9 +20,9 @@ make release-safety
 ```
 
 `make localnet-e2e` defaults to the core chain lifecycle checks. These cover
-payments, contract rollback, BDS recovery, governed fees, private transfers,
-block ordering, crash and quorum recovery, observer catch-up and nonce
-cancellation. Full requires the same 12 phases once each in the same
+payments, contract rollback, BDS recovery, governed fees, treasury payout delays and
+cancellation, private transfers, block ordering, crash and quorum recovery,
+observer catch-up and committed nonces. Full runs each core phase once in the same
 relative order. It adds application and governance checks, state patches,
 resource limits, snapshot restoration, replay, isolated live pruning and a
 governed protocol upgrade. The `upgrade` suite runs only that last phase.
