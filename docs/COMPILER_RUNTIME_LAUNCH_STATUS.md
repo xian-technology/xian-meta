@@ -78,7 +78,9 @@ accepted and the launch gates below are closed.
   bind the verifying contract (`ctx.this`).
   The VM reports one exact host API revision (`xvm-host-api-3`); the node
   refuses to start on any other.
-  The transaction admission revision is `xian-fastpath-admission-7`.
+  The transaction admission revision is `xian-fastpath-admission-8`.
+  Strict native pool calls carry one operation-specific binary record.
+  Use matching wallets, VM, node and genesis on fresh experimental networks.
 - Genesis writes an execution schedule to `__execution_policy`. The schedule
   names the protocol that runs from each height. Protocol 1 bundles the
   revisions above with execution rules. A release implements a range of
