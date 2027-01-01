@@ -32,7 +32,8 @@ accepted and the launch gates below are closed.
   `BlockExecutor` / `execute_tx`); there is no Python execution path. Current
   code does not execute V1: V1 compilation, IR validation and stored-value
   encoding remain for migration and archival tooling, and V1 execution or
-  historical replay uses the pinned older release (xian-migration pins one).
+  historical replay uses the pinned older release. The optional
+  `xian-migration` tool targets V2 when recompiling legacy contract source.
 - The current V2 execution revision is `xvm-execution-23` with gas schedule
   `xvm-gas-8`. Use `runtime_info("xian_vm_v2")` from the selected build to
   confirm the revisions for a release. Revision 11
@@ -75,7 +76,7 @@ accepted and the launch gates below are closed.
   Exported `*args: T` / `**kwargs: T` check and promote each extra argument
   as `T`. Contract proofs sign with the dedicated `contract_proof` role and
   bind the verifying contract (`ctx.this`).
-  The VM reports one exact host API revision (`xvm-host-api-2`); the node
+  The VM reports one exact host API revision (`xvm-host-api-3`); the node
   refuses to start on any other.
   The transaction admission revision is `xian-fastpath-admission-7`.
 - Genesis writes an execution schedule to `__execution_policy`. The schedule

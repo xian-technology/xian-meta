@@ -54,7 +54,7 @@ at a time on the laptop; zk last (slow to compile). Every step: determinism camp
    reproducing Python's `str()` for every VM type.
 5. **zk in every node build:** yes, one build, no feature variants; costs compile time only.
 6. **V1 (old revision-1 contracts):** drop V1 execution from current code; historical V1 replay uses the pinned old
-   release (xian-migration pins the legacy runtime).
+   release. Current offline migration rehearsals compile for V2.
 7. **Transaction decoding:** Rust takes the raw transaction bytes (decode, wire numbers, input hash), removing one
    more Python/Rust duplicate.
 

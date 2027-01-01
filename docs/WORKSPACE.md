@@ -92,9 +92,12 @@ current-codebase mainnet is `xian-mainnet-1`.
 ## Exemptions
 
 The workspace manifest exempts forks, upstream-shaped repos, and historical
-references from shared Xian repo conventions. The `xian-migration` repository
-records the earlier V1 rehearsal. The fresh V2 launch uses the sources and
-allocations in the maintained workspace.
+references from shared Xian repo conventions.
+
+`xian-migration` is an optional, maintained offline tool for rehearsing legacy
+exports against a pinned V2 compiler and node. Clone it separately for migration
+work and validate its pins with its own tests. The fresh V2 launch uses the
+balance-only workflow in `xian-configs` independently of this tool.
 
 ## CI Reproducibility
 

@@ -322,7 +322,8 @@ Do this on two nodes that different people run. The commands are for a node of t
      --next-block next-block.json --usdc-contract <name> --output-dir snapshot
    ```
 
-6. Compare the two nodes. `snapshot.json` must be the same file, and `state_sha256` in
+6. Retain each snapshot with its report and `snapshot.sha256.json`. Compare
+   the two nodes. `snapshot.json` must be the same file, and `state_sha256` in
    both reports the same value. The SHA-256 of the exports themselves can differ,
    because the tool writes the nonces in the order in which it finds them. If the
    state differs, find out why before you go on.
@@ -334,14 +335,25 @@ Do this on two nodes that different people run. The commands are for a node of t
    difference between the old supply and 111,111,111. Explain each of them.
 2. Run `xian-configs/scripts/cutover_allocations.py` with `snapshot.json`, the public
    records, `--bridge-address` and `--wrapped-supply`. It makes the
-   allocations, the list, the USDC balances and a report.
+   allocations, the list, the USDC balances and a report. Keep all four files
+   with `cutover.sha256.json` in a fresh directory. Use the approved original
+   shares for each run. Regenerate genesis and operator bundles from scratch.
 3. Read the report. `not_carried` names contracts and addresses nobody can sign for, and
-   `ignored` counts the small ones. Let a second person repeat both tools: the same inputs
-   give the same bytes.
-4. Publish the snapshot, the allocations and the hashes. Give the holders time to check
-   their balance **before** genesis is final. Corrections need a new run, not an edit.
-5. Copy the first two files into `contracts/`, run `scripts/sync-mainnet-allocations.py`
-   and `scripts/validate-manifests.py`.
+   `ignored` counts the small ones. Have a second person independently repeat
+   both tools and compare hashes of the outputs from identical inputs.
+4. Publish the snapshot, allocations and hashes. Give holders time to check
+   their balances **before** genesis is final. Regenerate all outputs for any correction.
+5. In `xian-configs`, set `CUTOVER_DIR` to the reviewed output directory.
+   Install and check the complete set. If `.xian-launch-write` remains,
+   check whether a writer is running and preserve interrupted files for
+   inspection. Rebuild in a fresh directory from the approved originals.
+
+   ```bash
+   python scripts/sync-mainnet-allocations.py --cutover-dir "$CUTOVER_DIR"
+   python scripts/sync-mainnet-allocations.py --check --cutover-dir "$CUTOVER_DIR"
+   python scripts/validate-manifests.py
+   ```
+
 6. Right before genesis, compare the USDC of the bridge's wallet again.
 
 Rehearse the whole path with the final files and throwaway old keys: upgrade, spend, restart,
@@ -358,8 +370,9 @@ launch. Fill in at launch:
 
 The bot holds the old keys of its users. It upgrades somebody who sends something, but
 whoever does not use the bot during the year would lose the balance at the closing.
-`/accounts upgrade` upgrades all listed addresses of its users, and each pays the 8.192 XIAN
-from its own balance. The bot answers how many it upgraded and how many not. Repeat the
+`/accounts upgrade` upgrades listed addresses. On a paid network at 500 chi per XIAN,
+each address pays 8.192 XIAN from its own balance. Verify the current rate before the
+upgrade. The bot reports how many addresses it upgraded and how many remain. Repeat the
 command until the second number is 0 or every remaining case is explained in the bot's log.
 The validators vote only after every bot operator has confirmed this.
 

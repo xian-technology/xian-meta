@@ -83,9 +83,8 @@
     {
       "name": "xian-migration",
       "category": "node-operations",
-      "tier": "exempt",
-      "clone_by_default": false,
-      "reason": "Historical V1 migration rehearsal repository retained for reference outside the supported fresh V2 launch."
+      "tier": "full",
+      "clone_by_default": false
     },
     {
       "name": "xian-stack",
